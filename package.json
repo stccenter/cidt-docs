@@ -1,0 +1,23 @@
+{
+  "name": "cidt-docs",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "node build.mjs",
+    "build": "node build.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/stccenter/cidt.git"
+  },
+  "keywords": [],
+  "author": "",
+  "bugs": {
+    "url": "https://github.com/stccenter/cidt/issues"
+  },
+  "homepage": "https://github.com/stccenter/cidt#readme",
+  "devDependencies": {
+    "markdown-it": "^15.0.3"
+  },
+  "private": true
+}

@@ -1,1 +1,39 @@
-# cidt
+# Computing Infrastructure Digital Twin
+
+Research and engineering documentation for the NSF Spatiotemporal Innovation Center at George Mason University. [Start with the overview](docs/overview.md).
+
+
+## Project
+
+- [Overview](docs/overview.md)
+- [Origins and scope](docs/history.md)
+
+## System
+
+- [Architecture](docs/architecture.md)
+- [Telemetry and identity](docs/telemetry.md)
+- [Collection jobs](docs/pipeline.md)
+- [Database and clocks](docs/database.md)
+- [Omniverse and asset mapping](docs/scene.md)
+
+## Operations
+
+- [Alerts and blind spots](docs/alerts.md)
+- [Backups and recovery](docs/backup.md)
+
+## Research
+
+- [Measuring awareness](docs/study.md)
+- [MCP, logs and forecasting](docs/research.md)
+
+## Field notes
+
+- [A controller comes back](docs/recovery.md)
+- [18 days without a row](docs/gap.md)
+- [Change log](docs/changes.md)
+
+## Maintaining this record
+
+Edit the Markdown in docs, update the dated change log and add new pages to navigation.json. Use relative Markdown links. Run `npm ci` then `npm test` to validate links and build the standalone browser edition in dist/index.html. Open it directly in a browser. Each build is a snapshot.
+
+Keep credentials, addresses, raw logs and private evidence outside the repository. Label historical results and distinguish proposals from verified changes.

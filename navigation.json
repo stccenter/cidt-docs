@@ -1,0 +1,72 @@
+[
+  {
+    "group": "Project",
+    "id": "overview",
+    "title": "Overview"
+  },
+  {
+    "group": "Project",
+    "id": "history",
+    "title": "Origins and scope"
+  },
+  {
+    "group": "System",
+    "id": "architecture",
+    "title": "Architecture"
+  },
+  {
+    "group": "System",
+    "id": "telemetry",
+    "title": "Telemetry and identity"
+  },
+  {
+    "group": "System",
+    "id": "pipeline",
+    "title": "Collection jobs"
+  },
+  {
+    "group": "System",
+    "id": "database",
+    "title": "Database and clocks"
+  },
+  {
+    "group": "System",
+    "id": "scene",
+    "title": "Omniverse and asset mapping"
+  },
+  {
+    "group": "Operations",
+    "id": "alerts",
+    "title": "Alerts and blind spots"
+  },
+  {
+    "group": "Operations",
+    "id": "backup",
+    "title": "Backups and recovery"
+  },
+  {
+    "group": "Research",
+    "id": "study",
+    "title": "Measuring awareness"
+  },
+  {
+    "group": "Research",
+    "id": "research",
+    "title": "MCP, logs and forecasting"
+  },
+  {
+    "group": "Field notes",
+    "id": "recovery",
+    "title": "A controller comes back"
+  },
+  {
+    "group": "Field notes",
+    "id": "gap",
+    "title": "18 days without a row"
+  },
+  {
+    "group": "Field notes",
+    "id": "changes",
+    "title": "Change log"
+  }
+]
