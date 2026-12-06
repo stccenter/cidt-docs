@@ -4,3 +4,4 @@ private/
 .env
 *.log
 *.dump
+.vercel
