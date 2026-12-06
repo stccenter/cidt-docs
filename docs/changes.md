@@ -1,29 +1,37 @@
 # Change log
-Dates refer to the deployment investigation. The pages describe a snapshot of the project and do not update automatically.
+What we checked, what changed, and what we still cannot explain. Dates are the days of the investigation; these pages do not poll the live system.
 
 ## December 6, 2026
-- At 17:54 EST, verified live database connectivity from .22, six complete recent 176-target batches, and current collector heartbeats. Today’s scheduled backup passed checksum and full archive decode; no new restore or restart was performed.
-- [Traced the large non-paged allocation](workstation.md) to 15.44 GiB tagged `Thre`. The Windows Update host held 4.62 million handles, about 94% of all process handles; retained thread handles are the leading hypothesis.
-- Confirmed only Windows Update shared the affected PID. Its graceful stop stalled and targeted taskkill timed out; memory remained allocated. The proposed alternate termination has no reported result, and no restart or verified fix occurred.
-- Identified a suspected stalled Chrome Remote Desktop MSI transaction. Obtained PoolMon by extracting offline WDK files without installing the kit or stopping the remote-access installer.
-- Recorded approximately 4.40 GiB free on C:, distinct from the F: database volume. The later 17:54 EST check confirmed PostgreSQL connectivity and collection freshness.
+We found where most of the unexplained memory was going. We could not release it. The database kept collecting observations while we investigated.
+
+- **Windows Update is the strongest lead.** PoolMon showed 15.44 GiB allocated to thread objects. The process hosting Windows Update held 4.62 million handles, about 94% of the system total. The numbers point toward retained thread handles, but we have not inspected their types or proved the cause. See the [memory investigation](workstation.md).
+- **Stopping the service did not fix it.** Windows Update stayed at the same stop checkpoint. A targeted kill timed out, and an alternate PowerShell attempt hung too. The memory stayed allocated. We paused further attempts and did not restart the PC while Yahya was off campus.
+- **Remote access needs a recovery plan.** The newest supplied installer event was an October 23 start for Chrome Remote Desktop's update, with no later completion in the supplied output. The installer counters did not move during our check. We left it alone and extracted PoolMon from the downloaded WDK files instead.
+- **Collection was still working.** At 17:54 EST, R002U10 (`10.192.20.22`) could query PostgreSQL on Zifu's desktop. The latest data was four minutes old. Each of the last six batches contained all 176 targets, including those whose scrapes failed.
+- **Today's backup was readable.** The scheduled copy completed at 03:18 EST. Its checksum and full archive decode passed. This checks the file; we have not restored this particular copy into a database. See [backups](backup.md).
+- **C: has little room left.** Windows reported about 4.40 GiB free on the system drive. The mostly empty F: database drive does not give C: more space.
 
 ## December 5, 2026
-- Captured the Omniverse freeze investigation: committed memory fell after Kit closed, but RAMMap still reported 18.85 GiB of non-paged pool. The owner and cause remain unknown; PoolMon investigation is pending.
-- Found no listener on bridge port 8811. Identified the observed local PostgreSQL client as psql, without establishing live scene synchronization.
-- Synchronized the local documentation source and reader with the GitHub repository, including the research entries, poster, collection jobs, workstation details and proposed awareness study.
-- Confirmed the [open Omniverse scene](scene.md) from the workstation screenshot. Live synchronization is still unverified.
-- Documented [Zifu’s Windows workstation](workstation.md), the F: data volume and the distinction between physical RAM and committed memory. Task Manager confirmed that F: is USB-connected, C: and D: are SATA SSDs, and E: is a SATA HDD.
-- Traced both [scheduled writers](pipeline.md) to root’s cron schedule on R002U10 (.22). Confirmed the Windows database destination and verified the UTC convention.
-- Matched the September gap to a consecutive run of failed jobs. Added post-commit timestamps, two ETL freshness checks and a backup check.
-- Restored the first manual database copy in isolation and compared all five table counts. Confirmed the 03:17 scheduled archive completed.
-- Reviewed both Omniverse readers at 886baad. Verified 106 distinct live scene paths and confirmed the OpenStack controller has none.
+We traced the collection pipeline, tested a database restore, and checked what the 3D scene was actually connected to. Later, Omniverse froze and exposed a second memory problem.
+
+- **The collectors run on .22.** Both Python jobs start from root's cron schedule on R002U10 every five minutes and write to PostgreSQL on Zifu's Windows desktop. Opening Omniverse does not start collection. The [collection page](pipeline.md) now lists the scripts, logs and checks.
+- **A running schedule can still lose data.** The September database gap matched 5,349 consecutive failed collection runs. We added success timestamps after commit, two ETL freshness checks and a backup check. These detect failed jobs; they do not fill missing history.
+- **The first restore worked.** We restored the manual backup into an isolated database and matched counts across all five tables. The first scheduled archive also completed. Restored application permissions and actual alert-email receipt still need testing.
+- **The database lives on a USB SSD.** Zifu's desktop has 64 GB RAM. PostgreSQL stores its data in `F:\cidt` on the USB-connected Extreme SSD. C: and D: are SATA SSDs; E: is a SATA HDD. We have not established a drive failure.
+- **A rendered scene is not proof of live data.** Omniverse opened `NamedScene_v4.usd`, but port 8811 had no bridge listener. The local database connection we identified belonged to psql. Live scene synchronization remained unverified.
+- **Only 106 assets had scene paths.** The live inventory held 176 entries, of which 106 had distinct per-node paths. The OpenStack controller had no path. Even an existing path must be checked against the right object in the scene. See [asset mapping](scene.md).
+- **Closing Omniverse relieved only part of the pressure.** System commitment fell from 83.1 GB to 42.7 GB after Kit closed. RAMMap still showed 18.85 GiB in the non-paged pool. We saved a Kit process dump before closing it; the pool investigation continued on December 6.
+- **The project record now includes the research.** Added Yahya's log benchmark, Emily Ma's two abstracts, and Victor Cao's abstract and poster under [Research](publications.md). The awareness evaluation remains a proposal, not a completed paper. GitHub and the localhost reader use the same documentation source.
 
 ## December 4, 2026
-- Separated dashboard warnings from email, reduced repeats and excluded duplicate root readings. Eleven monitoring rules passed evaluation before the three job checks were added.
-- Removed the stale VictoriaMetrics remote writer after repeated connection failures and an empty local data directory. No historical remote archive was verified.
+We reduced alert noise and removed a remote-storage configuration that was no longer working.
+
+- **Warnings no longer all become email.** We separated dashboard warnings from critical email, reduced repeats and excluded duplicate root filesystem readings. Eleven rules passed evaluation before the three job checks were added. Inbox delivery still needs a direct test. See [alerts](alerts.md).
+- **VictoriaMetrics was not a verified archive.** The configured remote writer repeatedly failed to connect, and its local data directory was empty. We removed the stale configuration. We found no verified historical remote copy to rely on.
 
 ## December 3, 2026
-- Confirmed that **R002U10 (`10.192.20.22`)** hosts Prometheus. Increased local retention from 15 days to one year and verified that existing metrics were still queryable.
-- Recorded the controller recovery. We later matched it to the database history.
-- Removed four approved legacy datasets. Root filesystem usage fell from 76% to 4%. A backup of the removed datasets was not established.
+We confirmed the monitoring host, extended retention and recovered disk space. Yahya also brought the OpenStack controller back online.
+
+- **Prometheus runs on 10.192.20.22.** We verified R002U10 as the monitoring host and changed local retention from 15 days to one year. Existing history remained queryable. A longer retention setting does not recreate data already deleted.
+- **The controller's recovery was measurable.** Yahya brought `129.174.21.66` back online. The recorded boot and first successful scrape were about 42 seconds apart; later database checks located the first stored recovery row. We have no timestamped proof of when the scene displayed it. See the [recovery timeline](recovery.md).
+- **Removing old datasets freed most of the disk.** Four approved legacy datasets were deleted, reducing root filesystem usage from 76% to 4%. A backup of those deleted datasets was not established.
