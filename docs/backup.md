@@ -15,3 +15,6 @@ On December 5 the first manually initiated archive was about 565 MiB. We validat
 
 ## Remaining checks
 The first unattended run started at 03:17 Eastern on December 5 and completed at 03:18:55. The archive was 592,036,264 bytes and has a checksum file. Only the earlier manual copy was restored. Next, rehearse application access with restored permissions and verify email receipt. Counts alone cannot detect every changed value. A future drill should compare selected records and run the same queries that drive the visualization.
+
+## December 6 verification
+At 17:54 EST, the latest archive was `cidt-20261206-031701.dump`, 595,428,808 bytes, completed at 03:18:55 EST. Its checksum and full archive decode passed. This archive has not been restored into a database. Live collection remained current on the workstation during this check; see the [workstation recheck](workstation.md).
