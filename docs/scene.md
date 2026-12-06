@@ -35,3 +35,49 @@ The status daemon polls every 15 seconds by default. A manual highlight could be
 
 ## What to verify next
 Capture a database change, the daemon read and the first correct rendered frame. A 15-second poll cannot make five-minute input data more recent.
+
+## December 6: tracing the startup path
+Yahya inspected the workstation checkout at `D:\DCDT\victor_code`. Git reported commit `886baad68f890aa1a680ef86a4a2f814a94ed0fb` with no working-tree changes.
+
+The custom Kit app lives under `C:\Users\Omniverse\Documents\kit-app-template`. Its release launcher references `apps/stc.datacenter.kit`. File comparisons found no differences between the source and built app configuration, or between the source and built `stc.datacenter_setup_extension` Python implementation. That extension configures menus, layout, rendering preferences and stage setup. It does not start a PostgreSQL reader, the command bridge or the status daemon.
+
+The app configuration sets the Omniverse HTTP transport port to **8111**. This is separate from Victor's **8811** command bridge; a configured port does not establish a running listener.
+
+### The documented live startup sequence
+The workstation README specifies two separate steps:
+
+1. In Composer's Script Editor, run `mcp_files/kit_scripts/HTTPthreading.py` to start the command bridge.
+2. In a regular terminal, run `mcp_files/status_daemon.py` to read PostgreSQL and send LED states. The default delay between completed cycles is 15 seconds; query and request time add to the cycle duration.
+
+This path requires no LLM. We have not established an automatic launcher for the daemon or proved that the bridge was previously started in the observed session. Opening the scene alone does not verify either component.
+
+### The standalone script is a historical replay
+`D:\DCDT\omniverse_simulation.py` is separate from Victor's live daemon. Despite its `RealTimeLogSimulator` class name, it reads `server_metrics_history` from ID 1, buffers 1,000 rows and processes one record per 0.4-second tick. It has a five-minute stop check and does not reproduce the intervals between stored timestamps. Its synchronous database and geometry work can delay the loop and interface.
+
+The replay uses a hardcoded IP-to-cluster mapping and colors clusters based only on disk usage above 80%. It does not check reachability or freshness; missing disk values follow the same gray-color path as values below the threshold. It disables instancing and removes material bindings before setting mesh colors. Those edits may persist if the affected scene layer is saved. Inspect or test it on a copy of the scene. This code review does not establish that the script caused the freeze or was running during it. Connection credentials from the supplied script are excluded from these docs.
+
+### The daemon dry run succeeded
+Yahya ran `python status_daemon.py --dry-run` in `D:\DCDT\victor_code\mcp_files`. It completed a database query and produced **106 mapped-node states**, without contacting the bridge or changing the scene.
+
+| Computed state | Nodes |
+| --- | ---: |
+| Reachable | 67 |
+| Unreachable | 39 |
+| Warning severity selected | 16 |
+| Critical severity selected | 1 |
+| No severity selected | 89 |
+
+Reachability and severity are separate dimensions, so the two groups of counts overlap. The critical node was reachable. These are the daemon's selected states, not independently validated firing-alert counts. The code does not filter pending alerts or reject stale rows. A database path in the output still needs to resolve to the correct object in the loaded scene.
+
+### Freshness checked at 18:46:58 EST
+A follow-up query through the daemon's database helper returned:
+
+| Reading | Timestamp |
+| --- | --- |
+| Database clock | December 6, 2026, 18:46:58.248698 EST |
+| Latest current metrics | December 6, 2026, 23:45:02.264488 UTC |
+| Latest alert capture | December 6, 2026, 23:45:02.144594 UTC |
+
+The metrics and alert timestamps correspond to about 18:45:02 EST, roughly **1 minute 56 seconds** before the database-clock reading. That is consistent with the five-minute collection schedule. These maximum timestamps establish recent data in both tables, not freshness of every individual field or node.
+
+Collection into PostgreSQL and the database-to-daemon read are verified at these observation times. **The daemon-to-bridge-to-scene path remains untested.** The next planned check is after the workstation restart: measure memory, open a copy of the scene, start the bridge and run one daemon cycle. Check unmatched paths and actual LED changes before claiming an end-to-end live display.
