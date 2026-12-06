@@ -17,5 +17,10 @@ Notifications group by alert name. The initial wait is two minutes, group update
 ## Watching the collectors
 A separate rule covers missing collection or zero reachable targets. Two ETL checks watch for missing or overdue success timestamps after 15 minutes. The backup threshold is 26 hours. Each of these three job checks has a two-minute hold before notification routing begins.
 
+## How the assistant reads alerts
+At [commit 886baad](https://github.com/VictorC55/CIDT/blob/886baad/mcp_files/server.py), get_active_alerts describes firing alerts but its SQL selects the newest stored batch without filtering alert state. The limit defaults to 50 rows. A count from that result can omit rows or include pending alerts. The history tool reads alert_history, which ends June 5 in the live database. Recent records live in alert_snapshots.
+
+Before relying on an answer, compare the tool with a fresh batch filtered to firing alerts. Check that an empty successful poll clears the previous alert set. The separate [Resend branch](https://github.com/VictorC55/CIDT/tree/yahya/add-resend-alert-notifications) does not establish a second live email route.
+
 ## Limits
 The down rule looks for a successful scrape in the preceding hour or an already firing incident. Long-standing failures can remain outside email. Review the complete inventory separately. The offline tests covered missing, stale and healthy heartbeats. Actual inbox receipt and total monitoring-host loss remain untested.

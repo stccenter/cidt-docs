@@ -13,6 +13,7 @@ Research and engineering documentation for the NSF Spatiotemporal Innovation Cen
 - [Architecture](docs/architecture.md)
 - [Telemetry and identity](docs/telemetry.md)
 - [Collection jobs](docs/pipeline.md)
+- [Zifu’s Windows workstation](docs/workstation.md)
 - [Database and clocks](docs/database.md)
 - [Omniverse and asset mapping](docs/scene.md)
 
@@ -23,6 +24,7 @@ Research and engineering documentation for the NSF Spatiotemporal Innovation Cen
 
 ## Research
 
+- [Research](docs/publications.md)
 - [Measuring awareness](docs/study.md)
 - [MCP, logs and forecasting](docs/research.md)
 
@@ -34,6 +36,10 @@ Research and engineering documentation for the NSF Spatiotemporal Innovation Cen
 
 ## Maintaining this record
 
-Edit the Markdown in docs, update the dated change log and add new pages to navigation.json. Use relative Markdown links. Run `npm ci` then `npm test` to validate links and build the standalone browser edition in dist/index.html. Open it directly in a browser. Each build is a snapshot.
+Edit the Markdown in docs, update the dated change log and add new pages to navigation.json. Use relative Markdown links. Run `npm ci` then `npm test` to validate links and build the standalone browser edition in dist/index.html. Open it directly in a browser. Each build is a snapshot. The GitHub Markdown and localhost reader share the same `docs/` source; localhost rebuilds that source on each page request. Commit and push the source, navigation, assets and reader files together to keep both views aligned. The generated `dist/` directory is intentionally not tracked.
 
-Keep credentials, addresses, raw logs and private evidence outside the repository. Label historical results and distinguish proposals from verified changes.
+The local deployment notes include internal host addresses. Review and redact them before sharing. Keep credentials, raw logs and private evidence outside the repository. Label historical results and distinguish proposals from verified changes.
+
+## Local preview
+
+Run `npm ci` once, then `npm run dev`. Open http://localhost:4173 and refresh after edits. Only the generated reading view is served on loopback. Stop with Ctrl+C.

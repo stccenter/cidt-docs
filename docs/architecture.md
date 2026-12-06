@@ -1,5 +1,5 @@
 # Architecture
-The monitoring server initiates both database connections. It sends observations to a Windows workstation and later reads the database back for a nightly backup.
+R002U10 (`10.192.20.22`, or .22) initiates the [collection jobs](pipeline.md) and the [nightly backup](backup.md). It writes observations to [Zifu’s Windows workstation](workstation.md) and pulls a database copy back each night.
 
 **Machines** → Prometheus → Python collectors → PostgreSQL → Omniverse
 
@@ -7,8 +7,8 @@ The monitoring server initiates both database connections. It sends observations
 | Location | Responsibilities |
 | --- | --- |
 | Monitored machines | Export operating system measurements |
-| Monitoring server | Prometheus, Alertmanager, Node Exporter, scheduled Python jobs, backup storage |
-| Windows workstation | PostgreSQL 18.4, Omniverse and the project checkout |
+| R002U10 (.22) | `prometheus-test.service` on 9090, Alertmanager on 9093, Node Exporter on 9100, both Python writers and backup storage |
+| `DESKTOP-RBVO7LD` in Research Hall 255B | 64 GB RAM, 2 TB Extreme SSD volume (F:), PostgreSQL 18.4 at `129.174.112.149:5432`, Omniverse and the project checkout at `D:\DCDT\victor_code` |
 | Scene integration | Map inventory identities to USD objects and update their appearance |
 
 ## How we verified the direction

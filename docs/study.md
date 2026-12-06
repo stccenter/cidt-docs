@@ -1,5 +1,7 @@
 # Measuring awareness
-The first study asks whether an operator can tell what changed, where it changed and how old the evidence is. The unit of analysis is one independently observed transition on one identified asset.
+**Proposed evaluation** · The team has not yet run the end-to-end experiment.
+
+This proposed study asks whether an operator can tell what changed, where it changed and how old the evidence is. The unit of analysis is one independently observed transition on one identified asset.
 
 ## Capture four times
 | Time | Source |
