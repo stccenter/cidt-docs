@@ -1,6 +1,12 @@
 # Change log
 Dates refer to the deployment investigation. The pages describe a snapshot of the project and do not update automatically.
 
+## December 6, 2026
+- [Traced the large non-paged allocation](workstation.md) to 15.44 GiB tagged `Thre`. The Windows Update host held 4.62 million handles, about 94% of all process handles; retained thread handles are the leading hypothesis.
+- Confirmed only Windows Update shared the affected PID. Its graceful stop stalled and targeted taskkill timed out; memory remained allocated. The proposed alternate termination has no reported result, and no restart or verified fix occurred.
+- Identified a suspected stalled Chrome Remote Desktop MSI transaction. Obtained PoolMon by extracting offline WDK files without installing the kit or stopping the remote-access installer.
+- Recorded approximately 4.40 GiB free on C:, distinct from the F: database volume. PostgreSQL and collection freshness after the incident still need verification.
+
 ## December 5, 2026
 - Captured the Omniverse freeze investigation: committed memory fell after Kit closed, but RAMMap still reported 18.85 GiB of non-paged pool. The owner and cause remain unknown; PoolMon investigation is pending.
 - Found no listener on bridge port 8811. Identified the observed local PostgreSQL client as psql, without establishing live scene synchronization.

@@ -66,6 +66,46 @@ At 23:18 EST, with Omniverse still closed, Task Manager showed 43.0 / 76.8 GB co
 
 Task Manager identified `svchost.exe` PID 8956 as **StorSvc (Storage Service)**. Its displayed commitment was about 1.22 GiB in the sorted process view. Both a PowerShell disk query and `tasklist /svc` stalled, but this does not establish StorSvc as the owner of the large pool allocation or the cause of the freeze.
 
-PoolMon was not found on PATH or under `C:\Program Files (x86)\Windows Kits`. The next diagnostic is to capture pool allocation tags and identify their owners, then compare repeated measurements. RAMMap confirms the category, not the responsible driver. Saving a RAMMap snapshot was requested; a saved file has not yet been verified. No PoolMon results, driver attribution, corrective service change, or verified resolution are available yet.
+PoolMon was not found on PATH or under `C:\Program Files (x86)\Windows Kits`. PoolMon was later extracted from the offline WDK packages on December 6; results follow below. RAMMap confirms the category, not the responsible driver. Saving a RAMMap snapshot was requested; a saved file has not yet been verified. At that stage there were no PoolMon results. Saving the snapshot and analyzing the Kit dump remain unverified.
 
 This incident is separate from the September database gap. Similar memory pressure is a reason to investigate, not proof of a shared cause. PostgreSQL health and continued ETL writes were not rechecked after this freeze.
+
+## December 6: thread objects and Windows Update
+**Status: unresolved.** Yahya collected the following readings on the workstation. They identify a strong suspect, but no successful memory release or recovery has been demonstrated.
+
+| Evidence | Observed result |
+| --- | --- |
+| PoolMon `Thre` non-paged allocation | 16,582,103,168 bytes (15.44 GiB), with 4,626,788 outstanding allocations |
+| Process performance counters | `svchost.exe` PID 10076 held 4,620,021 handles and 18 running threads |
+| Total process handles | 4,935,219; PID 10076 accounted for about 93.6% |
+| Service identity | `sc queryex wuauserv` identified Windows Update at PID 10076 |
+| Shared-service check | Of 289 service entries, only Windows Update used PID 10076 |
+| Later PoolMon reading | `Thre` remained at 16,582,964,352 bytes, with 4,627,028 outstanding allocations |
+
+The `Thre` tag represents thread objects. Outstanding allocations are not a count of running threads. The close correspondence between outstanding thread-object allocations and the process's handle count makes retained thread handles in the Windows Update host the strongest lead. The types of its individual handles have not been inspected, and the causal link has not been confirmed by releasing the memory. This finding does not establish the cause of the Omniverse freeze, the September gap, or the stalled installers.
+
+### Attempts to release memory
+`sc stop wuauserv` was accepted, but the service remained `STOP_PENDING` at checkpoint `0x2`, with wait hint `0x7530` (30 seconds), after repeated checks and more than two minutes. A targeted `taskkill /PID 10076 /F` timed out. A subsequent query still reported PID 10076 and the same pending state, while PoolMon showed no meaningful memory reduction.
+
+A targeted `Stop-Process` invocation through 32-bit PowerShell was proposed after the timeout. Its execution and result have not yet been reported. Windows Update was not deliberately disabled. Omniverse remains closed in the reported diagnostic sequence. No restart was performed: Yahya was off campus and could not verify physical access or remote reconnection after reboot. The last PoolMon sample still showed about 35.3 GiB of available physical memory.
+
+### Installer and remote-access complications
+The WDK 10.0.26100.6584 installation failed because another installation was active. The newest supplied MsiInstaller event was a transaction start on **October 23 at 20:54:44 UTC**, for `remoting-host.msi` inside a Google Updater temporary directory, client PID 3513076. The running installer command line was consistent with that package. No later completion event appeared in the supplied newest-event output. CPU time and write-operation counters remained unchanged over a two-minute observation. These observations suggest a stalled Chrome Remote Desktop update, but do not prove uninterrupted activity since October or establish why it stalled.
+
+The Windows Installer service was running as PID 3507480 and reported not stoppable. It was not terminated. Because Chrome Remote Desktop is the access route to this machine, a recovery plan must account for loss of remote access before any reboot or installer intervention.
+
+Chrome downloads repeatedly remained in the finalizing state; downloading with `curl.exe` completed. Standard PowerShell launches and some process/service commands also hung, while `sc`, `wevtutil`, `typeperf`, and Windows Script Host queries worked. Their common cause has not been established.
+
+### How PoolMon was obtained
+The WDK installer completed a download-only layout at `C:\Users\Omniverse\Downloads\WDK-offline`. Read-only MSI File-table queries revealed internal CAB filenames; the selected PoolMon file was extracted with `expand.exe`, without installing WDK or interrupting Windows Installer. The executable at `C:\Users\Omniverse\Downloads\PoolMon\poolmon.exe` was 67,928 bytes. Running it as administrator with `/b` displayed allocations sorted by bytes.
+
+The process comparison used this read-only counter capture:
+
+```cmd
+typeperf "\Process(*)\Handle Count" "\Process(*)\Thread Count" "\Process(*)\ID Process" -sc 1 -f CSV -o "%USERPROFILE%\Downloads\cidt-process-counts.csv"
+```
+
+The latest directory listing reported **4,719,349,760 bytes free on C:**, about 4.40 GiB. This is separate from the mostly empty F: database volume. Avoid treating F: free space as evidence that the Windows system drive has ample room.
+
+### Remaining checks
+Confirm the outcome of the last proposed termination attempt, then repeat pool and process counts if the host exits. Recheck PostgreSQL, collector freshness, the latest backup and Chrome Remote Desktop separately. After recovery, compare a fresh baseline with later readings to determine whether handles accumulate again. Updating or repairing Windows Update remains future work; no permanent fix has been validated.
