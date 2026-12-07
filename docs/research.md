@@ -8,6 +8,11 @@ The MCP server exposes inventory lookup, measurements, historical queries and sc
 
 Across 80 tasks, four models achieved an overall success rate of 81.25%. Fifty database checks matched their reference queries. Those checks test retrieval against the database. They cannot tell whether the physical asset matched the database.
 
+## An assistant querying fleet history
+![Qwen3.5-9B calls get_fleet_metric_trend and produces a CPU usage summary](assets/qwen-fleet-summary.png)
+
+*Example assistant interaction supplied by Yahya. Qwen3.5-9B calls `get_fleet_metric_trend` and describes June 7–July 7, 2026. The response makes claims about utilization, uptime and 11 reporting nodes. Those are model-generated claims shown for interface context; the screenshot does not independently verify the underlying query or coverage. They should not be treated as current fleet measurements.*
+
 ## Historical evidence
 The log classification study reports 46,774 production log examples and 95.64% accuracy for Qwen3-4B with retrieval. Recheck the dataset split and experiment version before publication. The publication lists 19 tools. The September 2026 code includes 21.
 

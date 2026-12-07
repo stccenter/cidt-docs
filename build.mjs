@@ -8,7 +8,7 @@ if(ids.size!==pages.length)throw Error('Duplicate ID')
 for(const p of pages){
  const raw=read('docs/'+p.id+'.md')
  if(!raw.startsWith('# '))throw Error(p.id)
- p.html=md.render(raw).replace('src="assets/cao-assip-2026.png"',()=> 'class="poster" tabindex="0" role="button" aria-label="Enlarge poster" src="data:image/png;base64,'+fs.readFileSync('docs/assets/cao-assip-2026.png').toString('base64')+'"').replace(/href="([^"]+)\.md"/g,(_,id)=>{
+ p.html=md.render(raw).replace(/src="(assets\/[^"]+\.(png|jpg|jpeg))"/g,(_,file,ext)=> 'class="poster" tabindex="0" role="button" aria-label="Enlarge image" src="data:image/'+(ext==='jpg'?'jpeg':ext)+';base64,'+fs.readFileSync('docs/'+file).toString('base64')+'"').replace(/href="([^"]+)\.md"/g,(_,id)=>{
  if(!ids.has(id))throw Error(id)
  return 'href="#'+id+'"'
  }).replace(/<table>[\s\S]*?<\/table>/g,t=>'<div class="scroll">'+t+'</div>')

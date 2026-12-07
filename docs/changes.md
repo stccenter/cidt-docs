@@ -4,6 +4,7 @@ What we checked, what changed, and what we still cannot explain. Dates are the d
 ## December 6, 2026
 We found where most of the unexplained memory was going. We could not release it. The database kept collecting observations while we investigated.
 
+- **The docs now show the hardware and experiments.** Added a physical rack photo, an example fleet-summary response, a local test-cube UI and a historical bridge screenshot. Captions distinguish what each image shows from what still needs verification.
 - **The live reader can reach the database.** A daemon dry run returned 106 mapped nodes: 67 reachable and 39 unreachable. It selected 16 warnings and one critical severity; the critical node was reachable. It made no scene changes. See the [startup and dry-run findings](scene.md).
 - **Both tables had recent observations.** At 18:46:58 EST, the newest metrics and alert capture were about 1 minute 56 seconds old. That fits the five-minute collection schedule, but does not verify every row or field.
 - **Opening the app does not start this data path.** The source and built setup code matched and contained no CIDT reader startup. Victor's instructions require the bridge inside Composer and the daemon in a separate terminal. The bridge-to-scene step remains untested.

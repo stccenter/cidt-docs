@@ -81,3 +81,16 @@ A follow-up query through the daemon's database helper returned:
 The metrics and alert timestamps correspond to about 18:45:02 EST, roughly **1 minute 56 seconds** before the database-clock reading. That is consistent with the five-minute collection schedule. These maximum timestamps establish recent data in both tables, not freshness of every individual field or node.
 
 Collection into PostgreSQL and the database-to-daemon read are verified at these observation times. **The daemon-to-bridge-to-scene path remains untested.** The next planned check is after the workstation restart: measure memory, open a copy of the scene, start the bridge and run one daemon cycle. Check unmatched paths and actual LED changes before claiming an end-to-end live display.
+
+## Earlier scene-control demonstrations
+These screenshots supplied by Yahya show earlier experiments. They add evidence of scene interaction in those sessions, not verification of the December 6 live LED pipeline.
+
+### A local Python scene-editing test
+![Omniverse test UI reports creating and coloring World McpTestCube, with the cube visible in the stage tree](assets/omniverse-test-cube.png)
+
+*The “MCP AI Co-Pilot Test” panel reports a successful write to `/World/McpTestCube`. The Script Editor shows a local Python UI-thread test that creates and colors the cube. Despite the panel's name, this image alone does not demonstrate an external MCP request or a database-driven update. Its capture date is not established.*
+
+### A bridge session and highlighted hardware
+![Omniverse rack close-up with orange highlighted geometry and a bridge listening message on port 8811](assets/omniverse-bridge-highlight.png)
+
+*The Script Editor reports `[bridge] listening on 100.69.92.1:8811`, while a piece of rack geometry is highlighted. The console contains July 17, 2026 timestamps. This is historical evidence of a bridge startup message; it does not prove which action produced the highlight or that database LED synchronization was active. It is compatible with the later December observation that no bridge listener was present.*

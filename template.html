@@ -17,16 +17,16 @@ nav a{padding:3px 12px;margin:1px 0}
 aside b,.eyebrow,th,footer small{font-size:12px;letter-spacing:.05em;font-weight:500;line-height:1.35}
 pre{overflow:auto;padding:16px;background:#f6f8fa;border:1px solid var(--line);border-radius:8px;font:13px/1.65 'Source Code Pro',monospace}
 code{font-size:13px} :not(pre)>code{background:#f1f4f6;border-radius:4px;padding:1px 4px;overflow-wrap:anywhere}
-.poster{display:block;width:100%;cursor:zoom-in}dialog{width:96vw;max-width:96vw;padding:0;border:none;max-height:94vh}dialog::backdrop{background:#152235bf}dialog button{display:block;position:sticky;top:0;background:white;margin-left:auto;padding:8px 18px;cursor:pointer;font-size:15px}dialog img{display:block;max-width:none;cursor:zoom-out}
+.poster{display:block;width:100%;max-height:580px;object-fit:contain;background:#f5f6f7;border:1px solid var(--line);border-radius:6px;cursor:zoom-in}dialog{width:96vw;max-width:96vw;padding:0;border:none;max-height:94vh}dialog::backdrop{background:#152235bf}dialog button{display:block;position:sticky;top:0;background:white;margin-left:auto;padding:8px 18px;cursor:pointer;font-size:15px}dialog img{display:block;max-width:none;cursor:zoom-out}
 h3{font:600 15px/1.5 Manrope,Inter,sans-serif;margin:26px 0 8px}
 </style>
 <header><button aria-label="Toggle navigation">☰</button><a href="#overview">Docs</a><input aria-label="Search docs" placeholder="Search docs     Ctrl K" type="search"><a href="https://github.com/stccenter/cidt">GitHub ↗</a></header>
 <div id="results" hidden></div><div class="layout"><nav></nav><main></main><aside></aside></div>
-<dialog aria-label="Full size poster"><button>Close poster</button><img alt="ASSIP 2026 poster"></dialog>
+<dialog aria-label="Enlarged documentation image"><button>Close image</button><img alt=""></dialog>
 <script>
 const modal=document.querySelector('dialog')
 modal.onclick=()=>modal.close()
-function openPoster(e){if(e.target.matches('.poster')){modal.querySelector('img').src=e.target.src;modal.showModal();modal.scrollTo(0,0)}}
+function openPoster(e){if(e.target.matches('.poster')){modal.querySelector('img').src=e.target.src;modal.querySelector('img').alt=e.target.alt;modal.showModal();modal.scrollTo(0,0)}}
 document.addEventListener('click',openPoster)
 document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')openPoster(e)})
 const pages=/*PAGES*/, $=x=>document.querySelector(x),nav=$('nav'),main=$('main'),q=$('input'),results=$('#results')
