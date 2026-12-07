@@ -96,7 +96,7 @@ These screenshots supplied by Yahya show earlier experiments. They add evidence 
 *The Script Editor reports `[bridge] listening on 100.69.92.1:8811`, while a piece of rack geometry is highlighted. The console contains July 17, 2026 timestamps. This is historical evidence of a bridge startup message; it does not prove which action produced the highlight or that database LED synchronization was active. It is compatible with the later December observation that no bridge listener was present.*
 
 ## December 7: bridge and daemon update confirmed
-Yahya opened **Developer > Script Editor** (not Window > Script Editor) and ran the bridge. Its startup message reported listening on `100.69.92.1:8811`. Two single-cycle daemon runs from PowerShell on the workstation then returned:
+Yahya opened **Developer > Script Editor** and ran the bridge. Its startup message reported listening on `100.69.92.1:8811`. Two single-cycle daemon runs from PowerShell on the workstation then returned:
 
 ```text
 18:30:40 — 106 nodes -> changed 123, cleared 0, unchanged 89
@@ -108,4 +108,4 @@ These counts are light updates, not 212 servers: the 106 mapped nodes have power
 ## STC repository and workstation transition
 The public documentation is [stccenter/cidt-docs](https://github.com/stccenter/cidt-docs). Runtime code now has its own private [stccenter/cidt](https://github.com/stccenter/cidt) repository, imported from the workstation's checked source revision with Victor Cao and Yahya Masri attribution. Prior credential-bearing history was not imported.
 
-The workstation has not yet switched: the verified runs above used `D:\DCDT\victor_code`. Clone the private STC repo separately at `D:\DCDT\cidt`, preserve local environment configuration, and follow its `WORKSTATION-MIGRATION.md`. Keep the old checkout for rollback until the STC bridge and daemon pass the same checks. This does not move the CAD scene or change Kit startup automatically.
+Yahya successfully cloned the private STC repository to `D:\DCDT\cidt` on the workstation. Runtime verification is still pending: the verified runs above used `D:\DCDT\victor_code`. Next, copy the existing local environment configuration and follow `WORKSTATION-MIGRATION.md` to test the STC bridge and daemon. Keep the old checkout for rollback until the STC bridge and daemon pass the same checks. This does not move the CAD scene or change Kit startup automatically.
