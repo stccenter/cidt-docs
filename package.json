@@ -9,14 +9,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/stccenter/cidt.git"
+    "url": "git+https://github.com/stccenter/cidt-docs.git"
   },
   "keywords": [],
   "author": "",
   "bugs": {
-    "url": "https://github.com/stccenter/cidt/issues"
+    "url": "https://github.com/stccenter/cidt-docs/issues"
   },
-  "homepage": "https://github.com/stccenter/cidt#readme",
+  "homepage": "https://github.com/stccenter/cidt-docs#readme",
   "devDependencies": {
     "@fontsource-variable/inter": "^5.3.0",
     "@fontsource-variable/manrope": "^5.3.0",

@@ -94,3 +94,18 @@ These screenshots supplied by Yahya show earlier experiments. They add evidence 
 ![Omniverse rack close-up with orange highlighted geometry and a bridge listening message on port 8811](assets/omniverse-bridge-highlight.png)
 
 *The Script Editor reports `[bridge] listening on 100.69.92.1:8811`, while a piece of rack geometry is highlighted. The console contains July 17, 2026 timestamps. This is historical evidence of a bridge startup message; it does not prove which action produced the highlight or that database LED synchronization was active. It is compatible with the later December observation that no bridge listener was present.*
+
+## December 7: bridge and daemon update confirmed
+Yahya opened **Developer > Script Editor** (not Window > Script Editor) and ran the bridge. Its startup message reported listening on `100.69.92.1:8811`. Two single-cycle daemon runs from PowerShell on the workstation then returned:
+
+```text
+18:30:40 — 106 nodes -> changed 123, cleared 0, unchanged 89
+18:31:08 — 106 nodes -> changed 0, cleared 0, unchanged 212
+```
+
+These counts are light updates, not 212 servers: the 106 mapped nodes have power and alert lights. The first cycle reported applying changes through the bridge; the second found all 212 lights unchanged. Neither run reported unmatched paths. This verifies that the daemon could read the database and receive successful bridge responses applying light states in that session. It does not yet verify that a particular physical server maps to the correct visible light, that all source values were fresh, or how the display behaves when updates stop. Continuing updates require the daemon loop, not repeated manual single-cycle commands.
+
+## STC repository and workstation transition
+The public documentation is [stccenter/cidt-docs](https://github.com/stccenter/cidt-docs). Runtime code now has its own private [stccenter/cidt](https://github.com/stccenter/cidt) repository, imported from the workstation's checked source revision with Victor Cao and Yahya Masri attribution. Prior credential-bearing history was not imported.
+
+The workstation has not yet switched: the verified runs above used `D:\DCDT\victor_code`. Clone the private STC repo separately at `D:\DCDT\cidt`, preserve local environment configuration, and follow its `WORKSTATION-MIGRATION.md`. Keep the old checkout for rollback until the STC bridge and daemon pass the same checks. This does not move the CAD scene or change Kit startup automatically.
