@@ -11,7 +11,7 @@ _build\windows-x86_64\release\stc.datacenter.kit.bat
 
 Once My Data Center loads, choose **File → Recent** and select the top entry if it is the intended scene. Recent-file order can change. For the scene used in this project, choose `D:\DCDT\CAD_files\NamedScene_v4.usd`; if it is not listed, use **File → Open** and browse to that path.
 
-Opening the scene does not start the database reader or command bridge. Follow the separate [live startup sequence](scene.md) when testing synchronization. During the unresolved December 6 memory incident, keep Omniverse closed until the planned restart and memory check; this guide describes normal access.
+Opening the scene does not start the database reader or command bridge. Follow the separate [live startup sequence](scene.md) when testing synchronization. Yahya restarted the workstation on December 7 and checked memory with Omniverse open. Symptoms eased; recurrence and live scene synchronization remain unverified. See the recovery checkpoints below.
 
 ## Quick guide: open cidt_db
 On Zifu's Windows desktop, open **PowerShell** and run:
@@ -106,7 +106,7 @@ PoolMon was not found on PATH or under `C:\Program Files (x86)\Windows Kits`. Po
 This incident is separate from the September database gap. Similar memory pressure is a reason to investigate, not proof of a shared cause. PostgreSQL health and continued ETL writes were not rechecked after this freeze.
 
 ## December 6: thread objects and Windows Update
-**Status: unresolved.** Yahya collected the following readings on the workstation. They identify a strong suspect, but no successful memory release or recovery has been demonstrated.
+**Status at December 6: unresolved.** These readings identify a suspect, not a proven cause. The December 7 restart relieved the memory pressure; see below.
 
 | Evidence | Observed result |
 | --- | --- |
@@ -143,9 +143,40 @@ typeperf "\Process(*)\Handle Count" "\Process(*)\Thread Count" "\Process(*)\ID P
 The latest directory listing reported **4,719,349,760 bytes free on C:**, about 4.40 GiB. This is separate from the mostly empty F: database volume. Avoid treating F: free space as evidence that the Windows system drive has ample room.
 
 ### Remaining checks
-Further termination attempts were paused after the alternate PowerShell invocation hung. PostgreSQL, collector freshness and the latest backup were subsequently verified below. Before a controlled restart, establish a reliable remote-access or physical recovery route. Repeat pool and process counts after recovery. After recovery, compare a fresh baseline with later readings to determine whether handles accumulate again. Updating or repairing Windows Update remains future work; no permanent fix has been validated.
+Further termination attempts were paused after the alternate PowerShell invocation hung. PostgreSQL, collector freshness and the latest backup were subsequently verified below. Yahya subsequently restarted the workstation in person on December 7 and collected the baseline below. Remote Desktop reconnection remains unverified. After recovery, compare a fresh baseline with later readings to determine whether handles accumulate again. Updating or repairing Windows Update remains future work; no permanent fix has been validated.
 
 ### December 6, 17:54 EST: database and backup recheck
 A read-only SSH audit from R002U10 confirmed a live PostgreSQL connection to `cidt_db` at `129.174.112.149`, with client address `10.192.20.22`. The latest current and history timestamp was `2026-12-06 22:50:01.956235` UTC (17:50 EST), consistent with the five-minute schedule. All 176 current rows shared that timestamp: 113 endpoints reachable, 63 unreachable. The last six history batches, from 17:25 through 17:50 EST, each held 176 rows and 176 distinct IPs. The latest metrics and alert success markers were at about 17:50 EST; the alert log reported 46 records per recent run. Cron, Prometheus and Node Exporter were active.
 
 The December 6 backup started at 03:17:01 EST and completed at 03:18:55. Its 595,428,808-byte archive passed SHA-256 verification and a complete `pg_restore --file=/dev/null` decode. This validates archive readability, not an actual database restore; the earlier December 5 manual archive remains the one tested by restoring into an isolated database. The December 6 snapshot precedes this check by about 14 hours 37 minutes. No extra backup, restart or service change was performed during this recheck. The Windows memory problem remains unresolved despite healthy collection at this observation time.
+
+## December 7: recovery after an in-person restart
+Yahya physically restarted Zifu's Windows workstation in Research Hall 255B. He did not restart R002U10 (10.192.20.22) and had no access to that host during this visit. These findings come from his on-site checks. Local times are EST (UTC−05:00); PostgreSQL timestamps are UTC.
+
+| Local time (EST) | UTC | Observation |
+| --- | --- | --- |
+| About 11:33 | About 16:33 | Estimated boot time inferred from the 13:10 photos showing about 1 hour 37 minutes of uptime. Not a logged reboot timestamp. |
+| 11:40 | 16:40 | Before reopening Omniverse: non-paged pool 263 MB, available RAM 57.8 GB, committed memory 6.7 / 90.9 GB. Compare the pool with about 18.6 GB before reboot. |
+| 11:45 | 16:45 | Successful PostgreSQL queries returned fresh metrics and alert row timestamps, listed below. These are stored timestamps, not exact query execution times. |
+| 11:56 | 16:56 | With Omniverse open: non-paged pool 403 MB; available RAM 28.1 GB. |
+| 11:57 | 16:57 | With Omniverse still open: non-paged pool 428 MB, available RAM 31.5 GB, physical memory use 51%, committed memory 44.0 / 90.9 GB. The increase from 403 to 428 MB does not establish recurrence. |
+| 13:10 | 18:10 | Two photos about two seconds apart: 1% CPU, 6.4–6.5 / 63.9 GB RAM (about 10%), 217–218 processes, 2,980–2,996 threads, 95,154–95,696 system handles and uptime 1:37:14–1:37:16. The CPU graph shows activity falling before both photos. This is one follow-up checkpoint, not two independent tests. The CPU tab does not establish later non-paged pool or whether Omniverse remained open. |
+
+### Both database feeds resumed
+These queries ran successfully on the Windows workstation:
+
+```sql
+SELECT max("timestamp") FROM server_metrics_current;
+SELECT max(captured_at) FROM alert_snapshots;
+```
+
+Metrics returned `2026-12-07 16:45:02.225315` UTC; alerts returned `2026-12-07 16:45:02.224981` UTC. The documented collectors run on .22 about every five minutes. These results verify post-reboot writes for both feeds, not complete row coverage, healthy Prometheus targets or every subsequent collection cycle. Collector logs and schedules were not inspected during this visit. Typing `cls` into an unfinished psql statement initially caused a console-input error; the two final database queries succeeded.
+
+### What recovered, and what remains unknown
+- **Memory pressure eased.** Non-paged pool fell sharply after reboot and remained below half a GB at 11:57 with Omniverse open. The 13:10 photos show low overall RAM and handle counts, but no later pool reading.
+- **The counters have different scopes.** About 96,000 handles at 13:10 is a system-wide total. About 4.62 million before reboot belonged to one suspect process. Neither proves every handle was a thread handle; PoolMon allocations are a different measure.
+- **The live scene still needs a test.** Opening Omniverse does not prove the reader or bridge is running or applying fresh values to the right objects. Remote Desktop reconnect after reboot was not checked.
+- **The root cause remains open.** Rebooting relieved symptoms. It does not prove Windows Update, Omniverse, a driver or another component caused the buildup, or that it cannot recur. Compare later pool and handle readings with this baseline.
+- **The controller outage is separate.** This Windows restart and these PostgreSQL checks provide no new evidence about the earlier 129.174.21.66 OpenStack controller outage.
+
+Next, verify one fresh database-to-daemon-to-bridge-to-scene update using the [live startup sequence](scene.md), collect a later memory reading and check Remote Desktop reconnect.

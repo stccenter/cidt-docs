@@ -80,7 +80,7 @@ A follow-up query through the daemon's database helper returned:
 
 The metrics and alert timestamps correspond to about 18:45:02 EST, roughly **1 minute 56 seconds** before the database-clock reading. That is consistent with the five-minute collection schedule. These maximum timestamps establish recent data in both tables, not freshness of every individual field or node.
 
-Collection into PostgreSQL and the database-to-daemon read are verified at these observation times. **The daemon-to-bridge-to-scene path remains untested.** The next planned check is after the workstation restart: measure memory, open a copy of the scene, start the bridge and run one daemon cycle. Check unmatched paths and actual LED changes before claiming an end-to-end live display.
+Collection into PostgreSQL and the database-to-daemon read are verified at these observation times. **The daemon-to-bridge-to-scene path remains untested.** Yahya restarted the workstation on December 7, observed lower memory use and verified fresh writes to both feeds. Omniverse opened, but synchronization was not tested. Next, open a copy of the scene, start the bridge and run one daemon cycle. Check unmatched paths and actual LED changes before claiming an end-to-end live display.
 
 ## Earlier scene-control demonstrations
 These screenshots supplied by Yahya show earlier experiments. They add evidence of scene interaction in those sessions, not verification of the December 6 live LED pipeline.

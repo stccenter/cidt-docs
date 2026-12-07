@@ -1,6 +1,15 @@
 # Change log
 What we checked, what changed, and what we still cannot explain. Dates are the days of the investigation; these pages do not poll the live system.
 
+## December 7, 2026
+Yahya restarted Zifu's workstation in person at Research Hall 255B. Memory pressure eased and both database feeds resumed. The cause and live scene synchronization remain unverified.
+
+- **The restart relieved the pool buildup.** Non-paged pool fell from about 18.6 GB to 263 MB at 11:40 EST before reopening Omniverse. It was 428 MB at 11:57 with Omniverse open. See the [recovery checkpoints](workstation.md).
+- **Both feeds wrote fresh rows.** PostgreSQL returned metrics and alert timestamps around 16:45:02 UTC (11:45 EST). This verifies resumed writes, not every later cycle or expected row. Yahya did not access or restart .22 during the visit.
+- **The later checkpoint looked quiet.** At 13:10 EST, two photos from one checkpoint showed about 10% RAM use and 95,154–95,696 system handles. They do not establish later non-paged pool or whether Omniverse was open. The earlier 4.62 million handles belonged to one process, not the same counter.
+- **Recovery does not establish the cause.** Windows Update remains a lead. Recurrence, live scene synchronization and Remote Desktop reconnect remain unverified. The earlier .66 controller outage is separate.
+- **The custom domain is attached.** Vercel lists www.cidt.space on the CIDT project, with cidt.space redirecting to it. DNS configuration is still incomplete; the existing Vercel address remains available.
+
 ## December 6, 2026
 We found where most of the unexplained memory was going. We could not release it. The database kept collecting observations while we investigated.
 
