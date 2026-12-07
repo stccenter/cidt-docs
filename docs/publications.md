@@ -74,7 +74,7 @@ For the [proposed awareness study](study.md), this gives us a concrete test. Pre
 The poster compares seven-day forecasts made from 14 days of history with a baseline that holds the last value constant. In the strongest fit group, R² ≥ 0.8, the disk forecast had a mean absolute error of 0.022 percentage points versus 0.041 for the baseline. In the middle group the corresponding errors were 0.024 and 0.023. The high-fit result applies to that subset of disk forecasts.
 
 ### Original poster
-Select the poster to enlarge it. The benchmark and conclusions above come from the supplied poster. Its hardware and software panel still contains template instructions.
+The poster reports the benchmark above; its hardware and software panel is unfinished.
 
 ![ASSIP 2026 poster with the operator benchmark, forecast comparison and Omniverse rack views](assets/cao-assip-2026.png)
 

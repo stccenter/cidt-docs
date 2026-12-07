@@ -4,7 +4,7 @@ The STC team at George Mason University developed CIDT as part of DT-RICH. The w
 ## The physical infrastructure
 ![Front of a physical server rack with stacked chassis, drive bays and handwritten labels](assets/physical-server-rack.jpg)
 
-*Physical rack photograph supplied by Yahya. The chassis, drive bays and labels illustrate the equipment the twin needs to represent. The photograph alone does not establish a rack number, host IP or current operating state. Select any image to enlarge it.*
+*Physical server rack photographed by Yahya. Rack identity and host mapping have not been confirmed.*
 
 ## How the project evolved
 In 2025, Emily Ma and colleagues described how to bring monitoring data, logs and a 3D replica of the data center together. In 2026, Victor Cao and colleagues connected physical machines to scene objects and tested whether four local models could use the twin for operator tasks. Emily Ma also studied how resource scheduling could adapt to changes in demand using MIT Supercloud logs.

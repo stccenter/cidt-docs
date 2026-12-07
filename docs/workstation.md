@@ -11,7 +11,7 @@ _build\windows-x86_64\release\stc.datacenter.kit.bat
 
 Once My Data Center loads, choose **File → Recent** and select the top entry if it is the intended scene. Recent-file order can change. For the scene used in this project, choose `D:\DCDT\CAD_files\NamedScene_v4.usd`; if it is not listed, use **File → Open** and browse to that path.
 
-Opening the scene does not start the database reader or command bridge. Follow the separate [live startup sequence](scene.md) when testing synchronization. Yahya restarted the workstation on December 7 and checked memory with Omniverse open. Symptoms eased; recurrence and live scene synchronization remain unverified. See the recovery checkpoints below.
+Start the bridge and daemon using the [live startup sequence](scene.md). Recovery checkpoints are recorded below.
 
 ## Quick guide: open cidt_db
 On Zifu's Windows desktop, open **PowerShell** and run:
@@ -20,7 +20,7 @@ On Zifu's Windows desktop, open **PowerShell** and run:
 & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -d cidt_db
 ```
 
-Enter the PostgreSQL password when prompted. Passwords are not included in this documentation. Successful access on the audited installation looks like:
+Enter the PostgreSQL password when prompted. Successful access on the audited installation looks like:
 
 ```text
 psql (18.4)
@@ -47,7 +47,7 @@ If PowerShell hangs, run the equivalent command from **CMD**:
 | Database size | PostgreSQL reported 2,880 MB during the audit |
 | Monitoring host | R002U10 (`10.192.20.22`), which initiates writes and backups |
 
-Remote desktop access, database connectivity and Omniverse rendering are separate checks. A PIN failure tells us nothing about the latest database commit. Closing a remote session does not stop the scheduled [collection jobs](pipeline.md) on R002U10. Shutting down this PC makes the database unavailable to those jobs.
+Remote desktop access, database connectivity and Omniverse rendering are separate checks. Closing a remote session does not stop the scheduled [collection jobs](pipeline.md) on R002U10. Shutting down this PC makes the database unavailable to those jobs.
 
 ## Which drive holds what?
 | Volume | Verified locations |
@@ -62,7 +62,7 @@ The PostgreSQL installation and its data live on different volumes. If the clien
 ## What we know about the SSD
 Windows listed `F:` as **Extreme SSD** and classified it as a fixed drive. The volume had 2,000,346,415,104 bytes of capacity and 1,994,624,335,872 bytes free, about **99.7% free**. The roughly 5.72 GB in use included non-database files such as CAD models. This reading describes December 5. It cannot establish how much space was available in September.
 
-The PowerShell disk identification query stalled, but subsequent Task Manager screenshots identified F: as Disk 3 connected over USB, C: and D: as separate SATA SSD disks, and E: as a SATA HDD. The earlier fixed-drive classification did not describe the connection bus. The exact SSD model and drive health remain unverified. There is no confirmed SSD failure.
+Task Manager confirmed the drive types listed above. F: is USB-connected despite its fixed-drive classification. Its exact model and health remain unverified; no SSD failure has been confirmed.
 
 ## Why sharing this PC matters
 During the [September gap](gap.md), Windows reported virtual memory exhaustion. At 00:29 EDT on September 14 it attributed about 100.4 GiB of committed virtual memory to `kit.exe`. That figure includes memory commitments that can be backed by the paging file. It does not mean the process occupied 100.4 GiB of physical RAM.
@@ -101,9 +101,9 @@ At 23:18 EST, with Omniverse still closed, Task Manager showed 43.0 / 76.8 GB co
 
 Task Manager identified `svchost.exe` PID 8956 as **StorSvc (Storage Service)**. Its displayed commitment was about 1.22 GiB in the sorted process view. Both a PowerShell disk query and `tasklist /svc` stalled, but this does not establish StorSvc as the owner of the large pool allocation or the cause of the freeze.
 
-PoolMon was not found on PATH or under `C:\Program Files (x86)\Windows Kits`. PoolMon was later extracted from the offline WDK packages on December 6; results follow below. RAMMap confirms the category, not the responsible driver. Saving a RAMMap snapshot was requested; a saved file has not yet been verified. At that stage there were no PoolMon results. Saving the snapshot and analyzing the Kit dump remain unverified.
+PoolMon was extracted from offline WDK packages on December 6; results follow below. A saved RAMMap snapshot and analysis of the Kit dump remain outstanding.
 
-This incident is separate from the September database gap. Similar memory pressure is a reason to investigate, not proof of a shared cause. PostgreSQL health and continued ETL writes were not rechecked after this freeze.
+This incident is separate from the September database gap. Similar memory pressure is a reason to investigate, not proof of a shared cause. Database writes were rechecked on December 6.
 
 ## December 6: thread objects and Windows Update
 **Status at December 6: unresolved.** These readings identify a suspect, not a proven cause. The December 7 restart relieved the memory pressure; see below.
@@ -143,7 +143,7 @@ typeperf "\Process(*)\Handle Count" "\Process(*)\Thread Count" "\Process(*)\ID P
 The latest directory listing reported **4,719,349,760 bytes free on C:**, about 4.40 GiB. This is separate from the mostly empty F: database volume. Avoid treating F: free space as evidence that the Windows system drive has ample room.
 
 ### Remaining checks
-Further termination attempts were paused after the alternate PowerShell invocation hung. PostgreSQL, collector freshness and the latest backup were subsequently verified below. Yahya subsequently restarted the workstation in person on December 7 and collected the baseline below. Remote Desktop reconnection remains unverified. After recovery, compare a fresh baseline with later readings to determine whether handles accumulate again. Updating or repairing Windows Update remains future work; no permanent fix has been validated.
+Yahya restarted the workstation on December 7. Compare later pool and handle counts with the recovery baseline below; no permanent fix has been validated.
 
 ### December 6, 17:54 EST: database and backup recheck
 A read-only SSH audit from R002U10 confirmed a live PostgreSQL connection to `cidt_db` at `129.174.112.149`, with client address `10.192.20.22`. The latest current and history timestamp was `2026-12-06 22:50:01.956235` UTC (17:50 EST), consistent with the five-minute schedule. All 176 current rows shared that timestamp: 113 endpoints reachable, 63 unreachable. The last six history batches, from 17:25 through 17:50 EST, each held 176 rows and 176 distinct IPs. The latest metrics and alert success markers were at about 17:50 EST; the alert log reported 46 records per recent run. Cron, Prometheus and Node Exporter were active.
@@ -170,16 +170,16 @@ SELECT max("timestamp") FROM server_metrics_current;
 SELECT max(captured_at) FROM alert_snapshots;
 ```
 
-Metrics returned `2026-12-07 16:45:02.225315` UTC; alerts returned `2026-12-07 16:45:02.224981` UTC. The documented collectors run on .22 about every five minutes. These results verify post-reboot writes for both feeds, not complete row coverage, healthy Prometheus targets or every subsequent collection cycle. Collector logs and schedules were not inspected during this visit. Typing `cls` into an unfinished psql statement initially caused a console-input error; the two final database queries succeeded.
+Metrics returned `2026-12-07 16:45:02.225315` UTC; alerts returned `2026-12-07 16:45:02.224981` UTC. The documented collectors run on .22 about every five minutes. These results verify post-reboot writes for both feeds, not complete row coverage, healthy Prometheus targets or every subsequent collection cycle. Collector logs and schedules were not inspected during this visit.
 
 ### What recovered, and what remains unknown
 - **Memory pressure eased.** Non-paged pool fell sharply after reboot and remained below half a GB at 11:57 with Omniverse open. The 13:10 photos show low overall RAM and handle counts, but no later pool reading.
 - **The counters have different scopes.** About 96,000 handles at 13:10 is a system-wide total. About 4.62 million before reboot belonged to one suspect process. Neither proves every handle was a thread handle; PoolMon allocations are a different measure.
-- **The live scene still needs a test.** Opening Omniverse does not prove the reader or bridge is running or applying fresh values to the right objects. Remote Desktop reconnect after reboot was not checked.
+- **Scene checks followed in the evening.** Remote access and bridge update responses were later confirmed. Visual mapping and stale-data behavior still need testing; see [scene checks](scene.md).
 - **The root cause remains open.** Rebooting relieved symptoms. It does not prove Windows Update, Omniverse, a driver or another component caused the buildup, or that it cannot recur. Compare later pool and handle readings with this baseline.
 - **The controller outage is separate.** This Windows restart and these PostgreSQL checks provide no new evidence about the earlier 129.174.21.66 OpenStack controller outage.
 
-Next, verify one fresh database-to-daemon-to-bridge-to-scene update using the [live startup sequence](scene.md), collect a later memory reading and check Remote Desktop reconnect.
+Next, verify visible node identity and stale-data behavior, and continue comparing memory readings.
 
 ### December 7, 17:54–17:58 EST: remote follow-up
 Yahya supplied Task Manager screenshots from his Remote Desktop session at home, confirming that remote access worked after reboot. At 17:54 EST the Memory tab showed 867 MB non-paged pool, 55.0 GB available RAM and 10.1 / 90.9 GB committed. The pool was higher than the morning's 263–428 MB readings, but still far below the pre-reboot 18.6 GB. These sparse samples do not establish a recurring leak. Omniverse was not visible in the supplied process-list portion; that alone is not a complete process check.
@@ -189,7 +189,7 @@ A read-only SSH audit of R002U10 at about 17:55 EST verified:
 - **All sampled collection intervals were present.** From 11:35 through 17:55 EST, all 77 five-minute buckets contained one metrics batch with 176 rows and 176 distinct IPs. This verifies row coverage, not the validity of every metric field.
 - **Both feeds remained fresh.** Current metrics shared timestamp `2026-12-07 22:55:01.777390` UTC; the newest alert snapshot was `2026-12-07 22:55:01.744492` UTC. The database connection came from 10.192.20.22 to 129.174.112.149. Prometheus reported 113 of 176 scrape targets up, matching the current-table counts. Cron, Prometheus and Node Exporter were active.
 - **The latest backup was readable.** The 598,820,562-byte December 7 archive completed at 03:18:56 EST, before the workstation restart. Its SHA-256 check and complete pg_restore decode passed. It was not restored into a database during this audit and is not a post-restart snapshot.
-- **The bridge was unreachable from .22.** TCP checks to port 8811 on both 129.174.112.149 and 100.69.92.1 timed out. Windows SSH port 22 also timed out. These results cannot distinguish a missing listener from routing or firewall restrictions. Scene synchronization remains unverified.
+- **The bridge was unreachable from .22.** TCP checks to port 8811 on both 129.174.112.149 and 100.69.92.1 timed out. Windows SSH port 22 also timed out. These results cannot distinguish a missing listener from routing or firewall restrictions. The bridge later accepted local daemon updates; see [scene checks](scene.md).
 - **Other servers still had critical storage alerts.** Prometheus reported FilesystemReadOnly on 10.192.20.106, and DiskSpaceCritical on 129.174.21.88 and 10.192.20.21. These are separate from workstation recovery; no remediation was attempted.
 
 No service, database or monitoring configuration was changed during this audit.
