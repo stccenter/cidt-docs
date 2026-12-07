@@ -4,10 +4,13 @@ What we checked, what changed, and what we still cannot explain. Dates are the d
 ## December 7, 2026
 Yahya restarted Zifu's workstation in person at Research Hall 255B. Memory pressure eased and both database feeds resumed. The cause and live scene synchronization remain unverified.
 
+- **Collection stayed complete after restart.** The evening SSH audit found all 77 five-minute metrics batches from 11:35 to 17:55 EST, each with 176 distinct targets. Both database feeds were fresh. The latest backup passed checksum and full decode, but predates the restart.
+- **Remote access works again.** Yahya connected from home. At 17:54 EST, non-paged pool was 867 MB with 55 GB RAM available. The pool increased from the morning baseline, but the old multi-GB pressure had not returned at this checkpoint.
+- **The scene connection is still unverified.** Port 8811 timed out from .22 on both workstation addresses. This does not establish whether the bridge is stopped or blocked by the network. Three separate critical storage alerts remained active on other servers; see the [evening audit](workstation.md).
 - **The restart relieved the pool buildup.** Non-paged pool fell from about 18.6 GB to 263 MB at 11:40 EST before reopening Omniverse. It was 428 MB at 11:57 with Omniverse open. See the [recovery checkpoints](workstation.md).
 - **Both feeds wrote fresh rows.** PostgreSQL returned metrics and alert timestamps around 16:45:02 UTC (11:45 EST). This verifies resumed writes, not every later cycle or expected row. Yahya did not access or restart .22 during the visit.
 - **The later checkpoint looked quiet.** At 13:10 EST, two photos from one checkpoint showed about 10% RAM use and 95,154–95,696 system handles. They do not establish later non-paged pool or whether Omniverse was open. The earlier 4.62 million handles belonged to one process, not the same counter.
-- **Recovery does not establish the cause.** Windows Update remains a lead. Recurrence, live scene synchronization and Remote Desktop reconnect remain unverified. The earlier .66 controller outage is separate.
+- **Recovery does not establish the cause.** Windows Update remains a lead. Recurrence and live scene synchronization remain unverified; Remote Desktop reconnect was confirmed in the evening. The earlier .66 controller outage is separate.
 - **The custom domain is attached.** Vercel lists www.cidt.space on the CIDT project, with cidt.space redirecting to it. DNS configuration is still incomplete; the existing Vercel address remains available.
 
 ## December 6, 2026

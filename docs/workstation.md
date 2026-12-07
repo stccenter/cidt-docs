@@ -180,3 +180,16 @@ Metrics returned `2026-12-07 16:45:02.225315` UTC; alerts returned `2026-12-07 1
 - **The controller outage is separate.** This Windows restart and these PostgreSQL checks provide no new evidence about the earlier 129.174.21.66 OpenStack controller outage.
 
 Next, verify one fresh database-to-daemon-to-bridge-to-scene update using the [live startup sequence](scene.md), collect a later memory reading and check Remote Desktop reconnect.
+
+### December 7, 17:54–17:58 EST: remote follow-up
+Yahya supplied Task Manager screenshots from his Remote Desktop session at home, confirming that remote access worked after reboot. At 17:54 EST the Memory tab showed 867 MB non-paged pool, 55.0 GB available RAM and 10.1 / 90.9 GB committed. The pool was higher than the morning's 263–428 MB readings, but still far below the pre-reboot 18.6 GB. These sparse samples do not establish a recurring leak. Omniverse was not visible in the supplied process-list portion; that alone is not a complete process check.
+
+A read-only SSH audit of R002U10 at about 17:55 EST verified:
+
+- **All sampled collection intervals were present.** From 11:35 through 17:55 EST, all 77 five-minute buckets contained one metrics batch with 176 rows and 176 distinct IPs. This verifies row coverage, not the validity of every metric field.
+- **Both feeds remained fresh.** Current metrics shared timestamp `2026-12-07 22:55:01.777390` UTC; the newest alert snapshot was `2026-12-07 22:55:01.744492` UTC. The database connection came from 10.192.20.22 to 129.174.112.149. Prometheus reported 113 of 176 scrape targets up, matching the current-table counts. Cron, Prometheus and Node Exporter were active.
+- **The latest backup was readable.** The 598,820,562-byte December 7 archive completed at 03:18:56 EST, before the workstation restart. Its SHA-256 check and complete pg_restore decode passed. It was not restored into a database during this audit and is not a post-restart snapshot.
+- **The bridge was unreachable from .22.** TCP checks to port 8811 on both 129.174.112.149 and 100.69.92.1 timed out. Windows SSH port 22 also timed out. These results cannot distinguish a missing listener from routing or firewall restrictions. Scene synchronization remains unverified.
+- **Other servers still had critical storage alerts.** Prometheus reported FilesystemReadOnly on 10.192.20.106, and DiskSpaceCritical on 129.174.21.88 and 10.192.20.21. These are separate from workstation recovery; no remediation was attempted.
+
+No service, database or monitoring configuration was changed during this audit.
