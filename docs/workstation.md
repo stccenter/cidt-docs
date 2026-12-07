@@ -1,6 +1,41 @@
 # Zifu’s Windows workstation
 **DESKTOP-RBVO7LD** is the physical PC in George Mason University’s Research Hall, room 255B, that the team calls **Zifu’s remote desktop**. It hosts the live CIDT database and runs NVIDIA Omniverse. Team members use Chrome Remote Desktop to operate the PC remotely.
 
+## Quick guide: open Omniverse
+On Zifu's Windows desktop, open **Command Prompt as administrator** and run:
+
+```cmd
+cd /d C:\Users\Omniverse\Documents\kit-app-template
+_build\windows-x86_64\release\stc.datacenter.kit.bat
+```
+
+Once My Data Center loads, choose **File → Recent** and select the top entry if it is the intended scene. Recent-file order can change. For the scene used in this project, choose `D:\DCDT\CAD_files\NamedScene_v4.usd`; if it is not listed, use **File → Open** and browse to that path.
+
+Opening the scene does not start the database reader or command bridge. Follow the separate [live startup sequence](scene.md) when testing synchronization. During the unresolved December 6 memory incident, keep Omniverse closed until the planned restart and memory check; this guide describes normal access.
+
+## Quick guide: open cidt_db
+On Zifu's Windows desktop, open **PowerShell** and run:
+
+```powershell
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -d cidt_db
+```
+
+Enter the PostgreSQL password when prompted. Passwords are not included in this documentation. Successful access on the audited installation looks like:
+
+```text
+psql (18.4)
+输入 "help" 来获取帮助信息.
+cidt_db=#
+```
+
+The prompt language can differ. `cidt_db=#` means psql is connected and ready for SQL. End SQL statements with a semicolon; use `\q` to exit.
+
+If PowerShell hangs, run the equivalent command from **CMD**:
+
+```cmd
+"C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -d cidt_db
+```
+
 ## Machine profile
 | Item | December 5, 2026 inventory |
 | --- | --- |
