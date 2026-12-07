@@ -103,9 +103,82 @@ Yahya opened **Developer > Script Editor** and ran the bridge. Its startup messa
 18:31:08 — 106 nodes -> changed 0, cleared 0, unchanged 212
 ```
 
-The 106 mapped nodes have 212 power and alert lights. The first cycle reported applying changes through the bridge; the second found all 212 lights unchanged. Neither run reported unmatched paths. This verifies that the daemon could read the database and receive successful bridge responses applying light states in that session. It does not yet verify that a particular physical server maps to the correct visible light, that all source values were fresh, or how the display behaves when updates stop. Continuing updates require the daemon loop, not repeated manual single-cycle commands.
+The 106 mapped nodes have 212 power and alert lights. The first cycle reported applying changes through the bridge; the second found all 212 lights unchanged. Neither run reported unmatched paths. This verifies that the daemon could read the database and receive successful bridge responses applying light states in that session. The single-node checks below examine database identity, freshness and LED materials. Physical hardware identity and stale-data behavior remain untested. Continuing updates require the daemon loop, not repeated manual single-cycle commands.
 
 ## STC repository and workstation transition
 The public documentation is [stccenter/cidt-docs](https://github.com/stccenter/cidt-docs). Runtime code now has its own private [stccenter/cidt](https://github.com/stccenter/cidt) repository, imported from the workstation's checked source revision with Victor Cao and Yahya Masri attribution. Prior credential-bearing history was not imported.
 
-Yahya cloned the private STC repository to `D:\DCDT\cidt`, copied the local configuration and successfully ran the daemon dry run. It returned 106 states: 67 reachable, 39 unreachable, 16 warnings and one critical severity. The STC bridge launch and update cycles remain pending. Follow `WORKSTATION-MIGRATION.md` and retain `D:\DCDT\victor_code` for rollback. The CAD scene and Kit launcher stay at their existing paths.
+Yahya cloned the private STC repository to `D:\DCDT\cidt`, copied the local configuration and successfully ran the daemon dry run. It returned 106 states: 67 reachable, 39 unreachable, 16 warnings and one critical severity. Yahya confirmed loading the bridge from the STC checkout, and both single-cycle and continuous daemon runs succeeded. Retain `D:\DCDT\victor_code` for rollback. The CAD scene and Kit launcher stay at their existing paths.
+
+## December 7: one node checked from database to scene
+The test covered `10.192.20.106`, mapped in PostgreSQL to:
+
+```text
+/World/Rack_02/Cluster_12/Cluster/tn__Node31_h6i6Q
+```
+
+### STC runtime commands and results
+In PowerShell on Zifu's workstation:
+
+```powershell
+cd D:\DCDT\cidt\mcp_files
+python status_daemon.py --once
+python status_daemon.py --once
+python status_daemon.py
+```
+
+```text
+[18:46:55] 106 nodes -> changed 123, cleared 0, unchanged 89
+[18:47:06] 106 nodes -> changed 0, cleared 0, unchanged 212
+status daemon: polling every 15s, bridge http://100.69.92.1:8811/command
+```
+
+Six displayed cycles from 18:47:30 through 18:48:45 EST each reported 212 unchanged lights and no unmatched paths.
+
+![Omniverse scene alongside the STC daemon running in PowerShell with successful fifteen-second cycles](assets/stc-daemon-live-dec7.png)
+
+*The daemon runs from D:\DCDT\cidt and receives successful bridge responses. Unchanged counts indicate unchanged selected states, not the age of the source data.*
+
+### Visible lights and material bindings
+Yahya selected the mapped node in Omniverse and framed it with F. The bridge maps Node31 to the upper-left power and alert LEDs. The alert appeared red; the lit power LED appeared pale mint/white.
+
+![Selected node in Rack 02 Cluster 12 with a red alert light beside its illuminated power light](assets/node106-leds-dec7.png)
+
+*Selected scene object for 10.192.20.106. The orange outline marks selection; it is not the alert indicator.*
+
+The bridge binds materials to child meshes. Inspecting those meshes in the Script Editor returned:
+
+```text
+Light_Power_2/.../Light_Power/Mesh -> /World/_StatusMaterials/up
+Light2_Red/.../Light2_Red/Mesh -> /World/_StatusMaterials/critical
+```
+
+![Script Editor output confirming up and critical material bindings on the selected LEDs' child meshes](assets/node106-material-bindings-dec7.png)
+
+*The two mesh results verify the applied states. The older UNBOUND line above them came from inspecting a parent object.*
+
+### Database identity and freshness
+These read-only commands ran in a second PowerShell tab while the daemon continued updating:
+
+```powershell
+cd D:\DCDT\cidt\mcp_files
+python -c "from db import query; print(query('SELECT ip, scene_object_path FROM server_inventory WHERE scene_object_path = %s', ('/World/Rack_02/Cluster_12/Cluster/tn__Node31_h6i6Q',)))"
+python -c "from db import query; print(query('SELECT ip, up, timestamp, (CURRENT_TIMESTAMP AT TIME ZONE %s) - timestamp AS data_age FROM server_metrics_current WHERE ip = %s', ('UTC', '10.192.20.106')))"
+python -c "from db import query; print(query('SELECT alertname, alertstate, severity, mountpoint, captured_at, (CURRENT_TIMESTAMP AT TIME ZONE %s) - captured_at AS data_age FROM alert_snapshots WHERE ip = %s AND captured_at = (SELECT MAX(captured_at) FROM alert_snapshots)', ('UTC', '10.192.20.106')))"
+```
+
+| Check | Result |
+| --- | --- |
+| Inventory identity | 10.192.20.106 mapped to the selected node path |
+| Reachability | up = 1 |
+| Metrics timestamp (UTC) | 2026-12-07 23:50:01.822015 |
+| Metrics age when queried | 273.079624 seconds (4 minutes 33 seconds) |
+| Root filesystem alert | FilesystemReadOnly, firing, critical, mountpoint / |
+| NFS alert | NFSDeviceError, firing, warning, mountpoint /data |
+| First alert capture (UTC) | 2026-12-07 23:50:01.676810; age 300.637722 seconds |
+| Follow-up alert capture (UTC) | 2026-12-07 23:55:02.174400; age 141.840536 seconds |
+
+The follow-up query returned the same two firing alerts in a newer batch. Reachability matched the up material, and the firing critical alert matched the red alert material. The observations were collected sequentially, not as a synchronized latency measurement.
+
+### Scope and next test
+This verifies consistency for one database-mapped scene node. Physical rack identity, all other node mappings, transition latency and behavior after updates stop remain untested. The next test should use an isolated input to check stale-state detection without interrupting production collection. The current daemon does not reject old rows, and a stopped daemon can leave its last display visible.

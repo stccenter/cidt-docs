@@ -6,8 +6,8 @@ Yahya restarted Zifu's workstation in person. Collection recovered, remote acces
 
 - **Memory pressure eased.** Non-paged pool fell from about 18.6 GB to 263 MB after reboot, reached 428 MB with Omniverse open, and measured 867 MB at 17:54 EST. See the [recovery timeline](workstation.md) for the full readings and comparison limits.
 - **Collection remained complete.** Both feeds had fresh rows at 11:45 EST. The evening audit found all 77 five-minute metrics batches from 11:35 to 17:55, each containing 176 distinct targets. The latest backup passed checksum and full decode; it predates the restart.
-- **The bridge accepted light updates.** At 18:30 EST, a daemon cycle reported 123 changed and 89 unchanged lights for 106 nodes. A second cycle found all 212 unchanged. Visual identity and stale-data behavior remain to be tested. See [scene checks](scene.md).
-- **STC now hosts the runtime.** Public docs moved to stccenter/cidt-docs; stccenter/cidt is private. Yahya cloned the runtime to `D:\DCDT\cidt`, copied local configuration and passed the 106-node dry run. Launching the STC bridge and testing its updates are next.
+- **The bridge accepted light updates.** At 18:30 EST, a daemon cycle reported 123 changed and 89 unchanged lights for 106 nodes. A second cycle found all 212 unchanged. The later single-node check matched database identity, reachability, firing alerts and LED mesh materials for 10.192.20.106. A newer alert batch confirmed continued collection. Physical identity and stale-data behavior remain untested. See [scene checks](scene.md).
+- **STC now hosts the runtime.** Public docs moved to stccenter/cidt-docs; stccenter/cidt is private. Yahya switched the bridge and daemon to `D:\DCDT\cidt`. The dry run, two update cycles and six displayed continuous cycles succeeded.
 - **Three critical storage alerts remain.** The evening audit found a read-only filesystem on 10.192.20.106 and critical disk space on 129.174.21.88 and 10.192.20.21. No remediation was attempted.
 - **The custom domain is attached.** Vercel lists www.cidt.space on the CIDT project, with cidt.space redirecting to it. DNS was incomplete at the initial check.
 
