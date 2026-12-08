@@ -1,11 +1,11 @@
 [
   {
-    "group": "Project",
+    "group": "Get started",
     "id": "overview",
     "title": "Overview"
   },
   {
-    "group": "Project",
+    "group": "Get started",
     "id": "history",
     "title": "Origins and scope"
   },
@@ -27,7 +27,7 @@
   {
     "group": "System",
     "id": "workstation",
-    "title": "Zifu\u00e2\u20ac\u2122s Windows workstation"
+    "title": "Zifu's Windows workstation"
   },
   {
     "group": "System",

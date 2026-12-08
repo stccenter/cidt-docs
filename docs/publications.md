@@ -1,6 +1,8 @@
 # Research
 CIDT research spans system logs, physical infrastructure, scheduling and operator decisions. The journal article below benchmarks log interpretation. The three project abstracts appeared in George Mason University's *Journal of Student-Scientists' Research*.
 
+Victor Cao and Emily Ma were high-school interns who worked with GMU through its summer ASSIP program. Their projects below connect infrastructure modeling, monitoring and AI research.
+
 ## Yahya Masri · Benchmarking system log interpretation
 [Benchmarking Small Language Models and Small Reasoning Language Models on System Log Severity Classification](https://doi.org/10.3390/computers15070430) · *Computers*, 15(7), 430 · July 7, 2026
 

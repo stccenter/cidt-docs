@@ -1,6 +1,12 @@
 # Omniverse and asset mapping
 The scene gives each measurement a physical context. A rack position lets an administrator locate the affected hardware. That only works when the selected object represents the correct machine.
 
+## Inside the model
+
+![Detail of the rack geometry rendered from the supplied USD assembly](assets/cad-rack-detail.png)
+
+*Rack geometry from the December 8 asset handoff. Original placement is preserved; small geometry is simplified and a neutral material replaces the workstation materials for this documentation render. Colors here do not encode telemetry.*
+
 ## The mapping chain
 CIDT uses the IP address to find an inventory row, then reads scene_object_path to locate the corresponding object in Omniverse. NamedScene_v4.usd is the main scene. Cluster.usd contains cluster geometry.
 ## What is open on the workstation

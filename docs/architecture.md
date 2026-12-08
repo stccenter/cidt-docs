@@ -34,9 +34,9 @@ The public `stccenter/cidt-docs` repository supplies the Vercel documentation si
 | Reproducible deployment | Record the source revision and deployment procedure for the .22 collectors, Kit app, CAD assets and MCP client/server, including dependencies and configuration variable names. Keep credentials outside public docs. |
 | Asset identity and coverage | Reconcile the roughly 600-machine facility, 176 monitored targets and 106 mapped nodes; verify rack position and physical identity with an asset owner. |
 | Empty alert batches | The explicit-batch schema and collector patch are installed and isolated PostgreSQL tests passed. The updated workstation reader ran successfully; no empty production poll was forced. |
-| Source-age failure | Test missing and expired database observations with isolated input on the workstation. The completed daemon-watchdog test covers a different failure boundary. |
+| Source-age failure | Expired input was tested in isolation on December 8; the lights changed and the original scene restored. A real upstream outage and full transition latency remain unmeasured. |
 | Timing and correctness | Capture physical event, scrape, database visibility and first correct rendered frame using synchronized clocks, as specified in the study plan. |
 | Recovery and ownership | Name maintainers and escalation contacts; rehearse startup after reboot and application access after a restore, and verify alert-email receipt. |
 | Assistant deployment | Identify the currently used model, client, MCP server command, tool version and permissions. Historical benchmark results do not establish today's active setup. |
 
-These are documentation or verification gaps, not evidence that every listed component is broken. The next checks are controlled database-age scene testing and reversible MCP scene actions. The project can then measure complete transitions rather than relying on component checks alone.
+These are documentation or verification gaps, not evidence that every listed component is broken. Controlled expired-input and reversible MCP scene tests passed on December 8. The project can now plan complete transition measurements and a model-driven evaluation.

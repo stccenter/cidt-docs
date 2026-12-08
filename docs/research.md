@@ -51,3 +51,20 @@ PASS resolve_node
 ```
 
 This verifies the actual MCP stdio server and three database tools on the workstation. No model or scene mutation was involved.
+
+## What the existing benchmark contains
+
+A benchmark harness is the code that sends a fixed set of tasks to a model, executes its tool calls, records the answers and compares them with reference results. CIDT already has two:
+
+| Harness | What is preserved | What it establishes |
+| --- | --- | --- |
+| Victor's LM Studio evaluation | `testing_files/run_agent_eval.py`, `grade_runs.py`, `results/tasks.json`, `results/models.json`, 80 run transcripts and `agent_runs.csv` | The archived 20-task, four-model experiment underlying the poster's task results |
+| Later OpenRouter suite | `benchmark/`, with 21 development cases and eight held-out cases | A regression and integration baseline for tools, data access, scene actions and restoration; a broader capability evaluation remains a design proposal |
+
+**The poster totals match the archive.** On December 8 we counted 80 recorded attempts: Gemma 4 12B and Devstral Small 2 each passed 17 of 20, gpt-oss-20b passed 16, and Qwen3.5 9B passed 15. These are existing results, not a new model run. The abstract's latency, database-fidelity and forecasting claims require their corresponding timing, fidelity and backtest evidence; the task success table alone does not reproduce them.
+
+**We can prepare a rerun.** The original model manifest specifies LM Studio on an Apple M3 with 24 GB unified memory, model/quantization choices, a 32,768-token context and reasoning settings. The recovered tools now pass selected database and reversible scene checks. We have not yet configured and tested a replacement model host, rerun all 20 tasks or independently regraded the historical transcripts. Current tools and live data differ from the original experiment, so a run today would be a dated replication with recorded differences, not an exact recreation of the original inputs or timings.
+
+**Start with one model and one read-only task.** Review the archived prompt, reference recipe and grader, then configure an STC-controlled model client and save new outputs separately from `results/`. Confirm one complete question → model → MCP → database → answer trace before repeating the full evaluation. Select the model host with the team. No new model run was performed during this review.
+
+**A future CIDT assistant is a proposal.** Earlier references to an “STC agent” meant a possible assistant operated by the center using CIDT's existing MCP tools. There is no separate product with that name. An “environment” would supply tasks, observations, permitted actions, reset behavior and scoring around those tools. Reuse the existing runner and restoration checks where they fit before deciding whether another harness is needed.

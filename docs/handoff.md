@@ -117,7 +117,7 @@ Both referenced texture paths returned False from Test-Path. A recursive extensi
 
 ## Proposed portable-scene plan
 
-**Status: proposed, not implemented.**
+**Status: deferred at Yahya's request on December 8.** The plan remains a reference; texture replacement, build cleanup and portability work are not the current task.
 
 1. **Preserve the baseline.** Keep deployment/workstation unchanged, including its hashes. Create a separate working scene and build configuration for portability changes.
 2. **Make visual dependencies explicit.** Replace the missing HDR lighting with a documented texture-free lighting setup, and replace the missing grid texture with a simple neutral material unless the original assets can be recovered. Treat this as an intentional visual change, not an equivalent reproduction. Preserve geometry, transforms, node paths and status LED materials.
@@ -126,4 +126,4 @@ Both referenced texture paths returned False from Test-Path. A recursive extensi
 5. **Repeat acceptance.** Verify 106 mapped nodes, zero unexpected unmatched paths, visible stale-state recovery, and MCP annotation/reset with exact restoration. Compare rendering explicitly, because the replacement environment will look different. Adopt the working copy only after these checks pass.
 6. **Scope the agent environment.** Review the existing benchmark code before building another harness. Start with deterministic fixtures and model-independent assertions, then add an STC-controlled model runner and tasks that distinguish reachability, alert severity, missing data and stale data. Record tool traces, correctness, latency and restoration outcomes. Select hosting and benchmark scope separately with the team.
 
-The immediate next deliverable is a reviewed portable working copy and dependency manifest. No new workstation commands are needed until that candidate is ready. The running scene and collectors stay in use during preparation.
+The current priority is understanding and reusing the [existing evaluation runners](research.md#what-the-existing-benchmark-contains). The running scene and collectors remain in use. No new agent platform has been selected.

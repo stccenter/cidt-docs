@@ -3,7 +3,7 @@
 Public research and engineering documentation for the NSF Spatiotemporal Innovation Center at George Mason University. This repository is `stccenter/cidt-docs`; runtime code is maintained separately in the private [stccenter/cidt](https://github.com/stccenter/cidt) repository. Vercel deploys only this documentation repository. [Start with the overview](docs/overview.md).
 
 
-## Project
+## Get started
 
 - [Overview](docs/overview.md)
 - [Origins and scope](docs/history.md)

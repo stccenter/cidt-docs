@@ -3,6 +3,11 @@ What we checked, what changed, and what we still cannot explain. Dates are the d
 
 ## December 8, 2026
 
+- **The model is visible in the docs.** New studio views render the preserved USD assembly, with simplified detail and neutral materials. The original CAD files remain in the private runtime repository.
+- **Research provenance is clearer.** The archived 80 model attempts match Victor's poster totals. The original LM Studio runner and later OpenRouter regression suite are documented separately, with rerun requirements and the ASSIP internship context.
+- **Navigation uses CIDT branding.** The supplied logo and icon identify the site; page titles follow “Docs · CIDT” and “Architecture · CIDT.” The opening group is Get started, and the workstation label's text encoding is corrected.
+
+
 - **The template build is identified.** The checkout is `216e9253d827ecbefbd24e3d0fcc5251017b22c1`; release VERSION is `107.3+main.0.216e9253.local`. Neither missing texture was found in the cache search. A separate portable-scene plan is documented in the [handoff guide](handoff.md); implementation and clean-build validation remain pending.
 
 - **The live asset snapshot is preserved.** All 29 bundle checksums matched. STC now holds nine live USD layers and the supplied Kit app/extension source, excluding two generated cache files. The two referenced texture paths are missing; NVIDIA material dependencies and the resolved build environment remain to be completed.
@@ -10,7 +15,6 @@ What we checked, what changed, and what we still cannot explain. Dates are the d
 
 - **Collector source is preserved under STC.** Credential-free copies of both deployed scripts, original hashes and dependency versions are now in the private runtime repository. Live cron paths remain unchanged.
 - **The handoff distinguishes owned copies from verified installations.** Yahya Masri is the primary maintainer. The startup guide lists commands, configuration and asset locations; a backup maintainer and the live Kit/CAD completeness checks remain open.
-- **Two scene checks are ready to run.** Runtime `21f9333` adds an isolated expired-input test and MCP marker/reset test with snapshot restoration. Compilation and restoration failure-path checks passed; the subsequent live results are recorded above.
 
 ## December 7, 2026
 Yahya restarted Zifu's workstation in person. Collection recovered, remote access worked from home, and the bridge accepted light updates that evening. A retained-handle leak in the Windows Update host is the leading hypothesis; the root cause remains unconfirmed.
