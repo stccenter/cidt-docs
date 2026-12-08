@@ -43,7 +43,7 @@ All four reported checks passed on the workstation. Model hosting is separate; t
 | Component | Established environment/configuration |
 | --- | --- |
 | Collectors on .22 | `/root/anaconda3/bin/python3`; observed Python 3.9.7, requests 2.26.0, psycopg2 2.9.10 |
-| Workstation daemon/MCP | Python 3.11 appeared in earlier workstation output; current package versions will be captured by the audit script. The repository requirements file is available but a clean installation has not been reproduced. |
+| Workstation daemon/MCP | Python 3.11 appeared in earlier workstation output; the audit confirmed Python 3.11.9, MCP 1.28.1, psycopg2-binary 2.9.12 and python-dotenv 1.2.2. requests was not installed in that interpreter. The repository requirements file is available but a clean installation has not been reproduced. |
 | Kit | Existing custom My Data Center app and its bundled Python/USD environment; exact Kit build and extension dependency inventory remain to be captured. |
 | PostgreSQL | Windows PostgreSQL 18.4; `cidt_db`, data `F:\cidt`, logs `F:\cidt\log`, endpoint `129.174.112.149:5432` |
 | Reader environment | `CIDT_DB_HOST`, `CIDT_DB_PORT`, `CIDT_DB_NAME`, `CIDT_DB_USER`, `CIDT_DB_PASSWORD`; use a read-only database role. Keep local `.env` files untracked. |
@@ -59,8 +59,8 @@ The collectors are already scheduled by root cron every five minutes. Their path
 | Runtime repository | `stccenter/cidt` is private; authenticated account has admin access. Bridge, daemon, MCP and test code are tracked. |
 | Documentation repository | `stccenter/cidt-docs` is public and deploys to Vercel. Hosting is under Yahya's Vercel project. |
 | Deployed collectors | Source copies are preserved in private `ops/collectors`, with credentials replaced by environment lookups and deployed/exported hashes recorded. Live cron does not yet deploy from this checkout. |
-| Repository CAD copies | `context_Files/NamedScene_v4.usd` and `Cluster.usd` are tracked. Equality with the live files, texture availability and external payload completeness remain unverified. |
-| Custom Kit application | Lives under `C:\Users\Omniverse\Documents\kit-app-template`; the app configuration and STC extension have not yet been captured in the STC runtime repo. |
+| Repository CAD copies | `context_Files/NamedScene_v4.usd` and `Cluster.usd` are tracked. The live main scene differs from the older copy; Cluster matches. All nine supplied live USD layers are now preserved under deployment/workstation/CAD in the private repo. Two external textures and NVIDIA material libraries remain outside the bundle. |
+| Custom Kit application | Lives under `C:\Users\Omniverse\Documents\kit-app-template`; the supplied app configuration and STC extension are now preserved under deployment/workstation/Kit in the private repo. Exact Kit version and build lock remain unverified. |
 | Database recovery | Backups are on .22; one earlier isolated restore passed. Restored application permissions and recovery by a second operator remain untested. |
 
 Having the repositories does not yet guarantee that a fresh machine can reproduce the installation.
@@ -76,7 +76,7 @@ python testing_files/workstation_acceptance.py
 python ops/audit_workstation.py
 ```
 
-The first command applies expired input to one node in memory, without changing PostgreSQL or pausing collectors. It holds that state for eight seconds, then creates and resets a temporary annotation through MCP. The runner restores and verifies the original scene snapshot in a finally block. A lease pauses competing bridge writers and the status panel's background refresh. Violet LED appearance still needs an operator observation. Live test results are pending.
+The first command applies expired input to one node in memory, without changing PostgreSQL or pausing collectors. It holds that state for eight seconds, then creates and resets a temporary annotation through MCP. The runner restores and verifies the original scene snapshot in a finally block. A lease pauses competing bridge writers and the status panel's background refresh. Violet LED appearance still needs an operator observation. The workstation test passed: two lights changed, the MCP marker appeared and reset, and exact snapshot restoration returned no mismatches. Yahya confirmed violet lights returned to normal.
 
 The audit reports hashes and package versions, without reading out configuration contents. It compares the two top-level CAD files with their repository copies. For loaded layer references, run `ops/audit_kit_assets.py` inside the Script Editor. This does not establish that every texture or unloaded payload is available.
 
@@ -88,3 +88,11 @@ python status_daemon.py
 ```
 
 Before developing a new agent environment, use these results to close the remaining asset and deployment gaps and decide what the existing benchmark harness can reuse. No new agent platform has been selected.
+
+## December 8 bundle review
+
+All 29 source checksums in the supplied ZIP matched. The private repository preserves 27 original files; two generated Python cache files were excluded. The nine USD layers decoded successfully, all supplied Python source compiled, and the extension TOML parsed. Original vendor notices remain intact. This is source preservation, not a clean-install validation.
+
+The main scene has eight relative model references, all included. It also points to `CarLight_512x256.hdr` and `ov_uv_grids_basecolor_1024.png` through absolute paths in the workstation's Kit cache. Those textures were not supplied. `OmniPBR.mdl` and `nvidia/support_definitions.mdl` depend on the NVIDIA material environment. The custom `.kit` file has a duplicate `omni.kit.window.material_graph` dependency that strict TOML parsing rejects; it was preserved unchanged rather than edited in the original snapshot.
+
+The next handoff check is the exact Kit/template build revision and availability of these external assets. A portable working copy and a clean-workstation restore remain untested. The current scene and running services were not changed by the import.

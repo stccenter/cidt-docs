@@ -262,4 +262,4 @@ Yahya fast-forwarded the workstation from `897956b` to `ee2f886`, then ran `pyth
 
 *The status window reports RECENT DATA, 0 stale/unknown, 0 unmatched and last update 2 seconds ago. This verifies the updated reader operates against the migrated database; it does not force an empty production batch.*
 
-The subsequent isolated-expiry and reversible MCP scene tests are prepared in runtime `21f9333`; live execution remains pending. See the [startup and handoff guide](handoff.md).
+The subsequent isolated-expiry and reversible MCP scene tests are prepared in runtime `21f9333`; live execution subsequently passed: two lights changed with 210 unchanged, the MCP annotation existed then was absent after reset, and snapshot restoration returned restored=true with no mismatches. Yahya confirmed the violet-to-normal visual transition. See the [startup and handoff guide](handoff.md).
