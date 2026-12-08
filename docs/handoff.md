@@ -60,7 +60,7 @@ The collectors are already scheduled by root cron every five minutes. Their path
 | Documentation repository | `stccenter/cidt-docs` is public and deploys to Vercel. Hosting is under Yahya's Vercel project. |
 | Deployed collectors | Source copies are preserved in private `ops/collectors`, with credentials replaced by environment lookups and deployed/exported hashes recorded. Live cron does not yet deploy from this checkout. |
 | Repository CAD copies | `context_Files/NamedScene_v4.usd` and `Cluster.usd` are tracked. The live main scene differs from the older copy; Cluster matches. All nine supplied live USD layers are now preserved under deployment/workstation/CAD in the private repo. Two external textures and NVIDIA material libraries remain outside the bundle. |
-| Custom Kit application | Lives under `C:\Users\Omniverse\Documents\kit-app-template`; the supplied app configuration and STC extension are now preserved under deployment/workstation/Kit in the private repo. Exact Kit version and build lock remain unverified. |
+| Custom Kit application | Lives under `C:\Users\Omniverse\Documents\kit-app-template`; the supplied app configuration and STC extension are now preserved under deployment/workstation/Kit in the private repo. Template revision and release VERSION are recorded below; the resolved SDK and extension lock still need capture. |
 | Database recovery | Backups are on .22; one earlier isolated restore passed. Restored application permissions and recovery by a second operator remain untested. |
 
 Having the repositories does not yet guarantee that a fresh machine can reproduce the installation.
@@ -76,7 +76,7 @@ python testing_files/workstation_acceptance.py
 python ops/audit_workstation.py
 ```
 
-The first command applies expired input to one node in memory, without changing PostgreSQL or pausing collectors. It holds that state for eight seconds, then creates and resets a temporary annotation through MCP. The runner restores and verifies the original scene snapshot in a finally block. A lease pauses competing bridge writers and the status panel's background refresh. Violet LED appearance still needs an operator observation. The workstation test passed: two lights changed, the MCP marker appeared and reset, and exact snapshot restoration returned no mismatches. Yahya confirmed violet lights returned to normal.
+The first command applies expired input to one node in memory, without changing PostgreSQL or pausing collectors. It holds that state for eight seconds, then creates and resets a temporary annotation through MCP. The runner restores and verifies the original scene snapshot in a finally block. A lease pauses competing bridge writers and the status panel's background refresh. The workstation test passed: two lights changed, the MCP marker appeared and reset, and exact snapshot restoration returned no mismatches. Yahya confirmed violet lights returned to normal.
 
 The audit reports hashes and package versions, without reading out configuration contents. It compares the two top-level CAD files with their repository copies. For loaded layer references, run `ops/audit_kit_assets.py` inside the Script Editor. This does not establish that every texture or unloaded payload is available.
 
@@ -95,4 +95,35 @@ All 29 source checksums in the supplied ZIP matched. The private repository pres
 
 The main scene has eight relative model references, all included. It also points to `CarLight_512x256.hdr` and `ov_uv_grids_basecolor_1024.png` through absolute paths in the workstation's Kit cache. Those textures were not supplied. `OmniPBR.mdl` and `nvidia/support_definitions.mdl` depend on the NVIDIA material environment. The custom `.kit` file has a duplicate `omni.kit.window.material_graph` dependency that strict TOML parsing rejects; it was preserved unchanged rather than edited in the original snapshot.
 
-The next handoff check is the exact Kit/template build revision and availability of these external assets. A portable working copy and a clean-workstation restore remain untested. The current scene and running services were not changed by the import.
+The template revision and release VERSION were subsequently checked below. A portable working copy and a clean-workstation restore remain untested. The current scene and running services were not changed by the import.
+
+## December 8 build and texture check
+
+Yahya ran read-only checks on the workstation. The template checkout returned:
+
+```text
+216e9253d827ecbefbd24e3d0fcc5251017b22c1
+```
+
+`_build/windows-x86_64/release/VERSION` returned:
+
+```text
+107.3+main.0.216e9253.local
+```
+
+This identifies the template commit and app release label; it is not a complete resolved Kit SDK/extension inventory. Git required a command-scoped safe.directory exception because the checkout is owned by Administrators rather than the current user. No persistent Git trust setting was changed.
+
+Both referenced texture paths returned False from Test-Path. A recursive extension-cache search returned no matching filenames. Because that search suppressed filesystem errors, this establishes that no matches were reported, not that every directory was readable. The missing paths affect environment lighting and the grid material; they do not invalidate the completed database, LED and MCP checks.
+
+## Proposed portable-scene plan
+
+**Status: proposed, not implemented.**
+
+1. **Preserve the baseline.** Keep deployment/workstation unchanged, including its hashes. Create a separate working scene and build configuration for portability changes.
+2. **Make visual dependencies explicit.** Replace the missing HDR lighting with a documented texture-free lighting setup, and replace the missing grid texture with a simple neutral material unless the original assets can be recovered. Treat this as an intentional visual change, not an equivalent reproduction. Preserve geometry, transforms, node paths and status LED materials.
+3. **Resolve the build.** Capture the Kit SDK version, extension lock and template build configuration. Remove the duplicate dependency only in the working configuration. Retain required NVIDIA libraries and their notices; do not claim the result is independent of Kit.
+4. **Check portability.** Resolve all model paths relative to the working package, enumerate remaining material dependencies and compare node paths and transforms against the baseline. Open the working copy from a different directory on the workstation before attempting a clean-machine build.
+5. **Repeat acceptance.** Verify 106 mapped nodes, zero unexpected unmatched paths, visible stale-state recovery, and MCP annotation/reset with exact restoration. Compare rendering explicitly, because the replacement environment will look different. Adopt the working copy only after these checks pass.
+6. **Scope the agent environment.** Review the existing benchmark code before building another harness. Start with deterministic fixtures and model-independent assertions, then add an STC-controlled model runner and tasks that distinguish reachability, alert severity, missing data and stale data. Record tool traces, correctness, latency and restoration outcomes. Select hosting and benchmark scope separately with the team.
+
+The immediate next deliverable is a reviewed portable working copy and dependency manifest. No new workstation commands are needed until that candidate is ready. The running scene and collectors stay in use during preparation.

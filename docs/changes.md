@@ -3,7 +3,9 @@ What we checked, what changed, and what we still cannot explain. Dates are the d
 
 ## December 8, 2026
 
-- **The live asset snapshot is preserved.** All 29 bundle checksums matched. STC now holds nine live USD layers and the supplied Kit app/extension source, excluding two generated cache files. Two textures, NVIDIA material libraries and the exact Kit build still need verification.
+- **The template build is identified.** The checkout is `216e9253d827ecbefbd24e3d0fcc5251017b22c1`; release VERSION is `107.3+main.0.216e9253.local`. Neither missing texture was found in the cache search. A separate portable-scene plan is documented in the [handoff guide](handoff.md); implementation and clean-build validation remain pending.
+
+- **The live asset snapshot is preserved.** All 29 bundle checksums matched. STC now holds nine live USD layers and the supplied Kit app/extension source, excluding two generated cache files. The two referenced texture paths are missing; NVIDIA material dependencies and the resolved build environment remain to be completed.
 - **Both scene checks passed on the workstation.** Expired input changed two lights, an MCP annotation appeared and reset, and the original scene snapshot restored with zero mismatches. Yahya confirmed the visual transition.
 
 - **Collector source is preserved under STC.** Credential-free copies of both deployed scripts, original hashes and dependency versions are now in the private runtime repository. Live cron paths remain unchanged.
@@ -15,7 +17,7 @@ Yahya restarted Zifu's workstation in person. Collection recovered, remote acces
 
 - **Empty alert polls now have a record.** The collector writes a batch timestamp and count atomically with its alert rows. Isolated PostgreSQL tests verified clearing, failure rollback and expiry. The updated workstation reader and local MCP smoke test subsequently passed. See [collection jobs](pipeline.md).
 - **MCP works without a model host for tool testing.** The actual stdio server exposed 23 tools; three read-only tools succeeded against live PostgreSQL through .22. Model reasoning and spatial calls were not tested. See [MCP deployment](research.md).
-- **Stale data gets an explicit state.** Runtime commit `897956b` adds violet indicators for observations older than 15 minutes and a 60-second watchdog for missing daemon updates. All 18 offline tests passed. On the workstation, the panel showed STALE at 89 seconds without updates and visible LEDs turned violet; after updates resumed it showed RECENT DATA with 0 stale/unknown and 0 unmatched. Database-age expiry remains tested offline only. See [scene freshness](scene.md#stale-data-detection).
+- **Stale data gets an explicit state.** Runtime commit `897956b` adds violet indicators for observations older than 15 minutes and a 60-second watchdog for missing daemon updates. All 18 offline tests passed. On the workstation, the panel showed STALE at 89 seconds without updates and visible LEDs turned violet; after updates resumed it showed RECENT DATA with 0 stale/unknown and 0 unmatched. The later December 8 scene test used isolated expired input; no production writer was stopped. See [scene freshness](scene.md#stale-data-detection).
 
 - **Memory pressure eased.** Non-paged pool fell from about 18.6 GB to 263 MB after reboot, reached 428 MB with Omniverse open, measured 867 MB at 17:54 EST, and fell to 698.73 MiB at 19:00 with Omniverse and the daemon running. See the [recovery timeline](workstation.md) for the full readings and comparison limits.
 - **Collection remained complete.** Both feeds had fresh rows at 11:45 EST. The evening audit found all 77 five-minute metrics batches from 11:35 to 17:55, each containing 176 distinct targets. The latest backup passed checksum and full decode; it predates the restart.
