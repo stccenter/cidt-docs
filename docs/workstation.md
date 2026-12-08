@@ -193,3 +193,23 @@ A read-only SSH audit of R002U10 at about 17:55 EST verified:
 - **Other servers still had critical storage alerts.** Prometheus reported FilesystemReadOnly on 10.192.20.106, and DiskSpaceCritical on 129.174.21.88 and 10.192.20.21. These are separate from workstation recovery; no remediation was attempted.
 
 No service, database or monitoring configuration was changed during this audit.
+
+### December 7, 19:00 EST: memory with live scene updates
+With Omniverse and the status daemon running, Yahya captured these Windows performance counters at 19:00:13.771 EST:
+
+```powershell
+typeperf "\Memory\Pool Nonpaged Bytes" "\Memory\Available MBytes" "\Memory\Committed Bytes" -sc 1
+```
+
+| Counter | Raw value | Converted value |
+| --- | ---: | ---: |
+| Non-paged pool | 732,672,000 bytes | 698.73 MiB |
+| Available memory | 32,344 MiB | 31.59 GiB |
+| Committed memory | 49,856,491,520 bytes | 46.43 GiB |
+
+Non-paged pool was lower than the 867 MB Task Manager reading at 17:54. The earlier roughly 18.6 GB buildup had not returned at this checkpoint. Higher commitment while Omniverse runs is a different measure from non-paged pool; this snapshot alone does not demonstrate an application leak.
+
+### Assessment of the memory buildup
+**The leading explanation is retained thread-object handles in the process hosting Windows Update.** Before reboot, PoolMon attributed about 15.44 GiB to thread objects, while the Windows Update host held about 4.62 million handles and only 18 running threads. The similar counts suggest that thread objects remained allocated after their execution ended. Closing Omniverse released substantial committed memory but left the large non-paged pool in place. Restarting Windows cleared the buildup, and it remained far below its previous level after Omniverse and live updates resumed.
+
+This supports a suspected handle leak associated with the Windows Update host rather than attributing the kernel-pool buildup to Omniverse. It remains a hypothesis: individual handle types and ownership were not inspected, targeted termination never succeeded, and reboot reset many components at once. A driver or another component could still be involved. The evidence does not establish a specific Windows Update defect, a permanent fix, or the cause of the separate September incident. If the pool grows again, capture PoolMon tags and per-process handle counts together before restarting.

@@ -2,9 +2,9 @@
 What we checked, what changed, and what we still cannot explain. Dates are the days of the investigation; these pages do not poll the live system.
 
 ## December 7, 2026
-Yahya restarted Zifu's workstation in person. Collection recovered, remote access worked from home, and the bridge accepted light updates that evening. The memory buildup's cause remains open.
+Yahya restarted Zifu's workstation in person. Collection recovered, remote access worked from home, and the bridge accepted light updates that evening. A retained-handle leak in the Windows Update host is the leading hypothesis; the root cause remains unconfirmed.
 
-- **Memory pressure eased.** Non-paged pool fell from about 18.6 GB to 263 MB after reboot, reached 428 MB with Omniverse open, and measured 867 MB at 17:54 EST. See the [recovery timeline](workstation.md) for the full readings and comparison limits.
+- **Memory pressure eased.** Non-paged pool fell from about 18.6 GB to 263 MB after reboot, reached 428 MB with Omniverse open, measured 867 MB at 17:54 EST, and fell to 698.73 MiB at 19:00 with Omniverse and the daemon running. See the [recovery timeline](workstation.md) for the full readings and comparison limits.
 - **Collection remained complete.** Both feeds had fresh rows at 11:45 EST. The evening audit found all 77 five-minute metrics batches from 11:35 to 17:55, each containing 176 distinct targets. The latest backup passed checksum and full decode; it predates the restart.
 - **The bridge accepted light updates.** At 18:30 EST, a daemon cycle reported 123 changed and 89 unchanged lights for 106 nodes. A second cycle found all 212 unchanged. The later single-node check matched database identity, reachability, firing alerts and LED mesh materials for 10.192.20.106. A newer alert batch confirmed continued collection. Physical identity and stale-data behavior remain untested. See [scene checks](scene.md).
 - **STC now hosts the runtime.** Public docs moved to stccenter/cidt-docs; stccenter/cidt is private. Yahya switched the bridge and daemon to `D:\DCDT\cidt`. The dry run, two update cycles and six displayed continuous cycles succeeded.
