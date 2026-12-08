@@ -18,3 +18,18 @@ The log classification study reports 46,774 production log examples and 95.64% a
 
 ## Predictive prototypes
 The forecast prototype uses a trailing 14-day window, at least seven daily observations and a seven-day default horizon. The anomaly baseline uses 28 days and a three-standard-deviation threshold. Reconcile the archived forecast error and anomaly counts with the publication before reusing those numbers. Evaluate data gaps separately from model error.
+
+## Model hosting and what we can test independently
+
+Yahya and Sahil report that Victor hosted the local model in LM Studio on his MacBook and used Tailscale to reach Zifu's workstation. The repository documents the corresponding separation: the MCP client launches `mcp_files/server.py` over stdio; that server accesses PostgreSQL and the Kit HTTP bridge. Tailscale supplies network reachability between machines. The exact former MacBook client configuration has not been recovered.
+
+On December 7, a model-independent MCP client started the actual stdio server from runtime `ee2f886`, initialized a session and discovered **23 tools**. `resolve_node`, `get_active_alerts` and `get_fleet_health` completed successfully against live PostgreSQL through an SSH tunnel via .22, with read-only transactions enforced. Direct access from the current VPN address was denied by PostgreSQL's host rules; no access rules were changed. The Kit bridge at the Tailscale address was unreachable from this test machine, so spatial tool execution was not tested.
+
+This verifies MCP transport and selected database tools without a model. It does not test an LLM's tool choices or interpretation. The repository contains an OpenRouter agent as an alternative client, but no model API was called. To reproduce the database-tool check from a machine with configured database access:
+
+```powershell
+cd D:\DCDT\cidt
+python testing_files/mcp_readonly_smoke.py 10.192.20.106
+```
+
+Keep the normal daemon running. This check does not edit the scene or database.

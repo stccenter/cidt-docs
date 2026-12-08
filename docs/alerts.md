@@ -20,7 +20,7 @@ A separate rule covers missing collection or zero reachable targets. Two ETL che
 ## How the assistant reads alerts
 At [commit 886baad](https://github.com/VictorC55/CIDT/blob/886baad/mcp_files/server.py), get_active_alerts describes firing alerts but its SQL selects the newest stored batch without filtering alert state. The limit defaults to 50 rows. A count from that result can omit rows or include pending alerts. The history tool reads alert_history, which ends June 5 in the live database. Recent records live in alert_snapshots.
 
-Before relying on an answer, compare the tool with a fresh batch filtered to firing alerts. Check that an empty successful poll clears the previous alert set. The separate [Resend branch](https://github.com/VictorC55/CIDT/tree/yahya/add-resend-alert-notifications) does not establish a second live email route.
+Runtime `ee2f886` changes MCP alert queries to filter firing records from the explicit latest batch. This corrects the historical selection described above when the updated server is used. Empty-success clearing passed an isolated PostgreSQL test; the live collector was not forced into an empty state. The separate [Resend branch](https://github.com/VictorC55/CIDT/tree/yahya/add-resend-alert-notifications) does not establish a second live email route.
 
 ## Limits
 The down rule looks for a successful scrape in the preceding hour or an already firing incident. Long-standing failures can remain outside email. Review the complete inventory separately. The offline tests covered missing, stale and healthy heartbeats. Actual inbox receipt and total monitoring-host loss remain untested.

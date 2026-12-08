@@ -22,7 +22,7 @@ The scripts query `http://localhost:9090/api/v1/query`. Here, `localhost` means 
 **What “Synced 176 servers” means.** On December 5, five consecutive batches each included 176 distinct IPs. Only 113 endpoints responded successfully. A target with `up = 0` still gets a row. If a target disappears from the query entirely, its previous current row can remain in place. Individual measurements can also be missing after a successful commit.
 
 ## Follow an alert batch
-The alerts script reads Prometheus's `ALERTS` series and appends pending and firing observations to `alert_snapshots`. It updates `cidt_etl_success_seconds{pipeline="alerts"}` after commit, including a successful poll with zero alerts.
+The alerts script reads Prometheus's `ALERTS` series and appends pending and firing observations to `alert_snapshots`. It updates `cidt_etl_success_seconds{pipeline="alerts"}` after commit, including a successful poll with zero alerts. The December 7 update also writes `alert_collection_batches` with a capture timestamp and record count in the same transaction as the snapshots. This records an empty successful poll explicitly. API errors, warnings and invalid response shapes do not record success.
 
 Repeated snapshots can describe one continuing incident. For recent activity, check `alert_snapshots`. The separate `alert_history` import ended June 5 in the audited database. [Alertmanager](alerts.md) handles email separately.
 
@@ -67,3 +67,22 @@ Neither writer automatically backfills missed intervals. The [September incident
 - `/home/prometheus/etl/test1.py` exports a CSV every minute. Its log is `/var/log/etl.log`. Cleanup runs every five minutes and removes CSVs older than five minutes. The downstream consumer is still unknown.
 - `/usr/local/bin/system_metrics.sh` refreshes hardware information for Node Exporter every five minutes.
 - The [nightly backup](backup.md) reads the database back to .22. It runs independently of the two writers.
+
+## Explicit empty-alert batches
+
+Runtime `ee2f886` adds `alert_collection_batches` and the `cidt_latest_alert_batch` view. Updated scene and MCP readers select this batch and filter firing alerts. A successful zero-row batch clears the previous alert set; a failed transaction leaves the previous batch available to age out. Historical snapshots remain readable through a fallback in the view.
+
+The additive schema and collector patch were installed on .22's database write path on December 7. The old collector was backed up, its replacement compiled with the deployed interpreter, and cron was left unchanged. The workstation daemon and any running MCP server must be updated to use the new batch view.
+
+Six scenarios passed using real PostgreSQL temporary tables with rollback: historical fallback, empty success, pending-alert filtering, transaction rollback, missing batch and expired empty batch. Four collector tests passed, along with nine freshness tests, eight MCP validation tests and seventeen existing semantic/freshness tests. No synthetic empty batch was inserted into production.
+
+```sql
+SELECT b.captured_at AS batch_utc, b.record_count,
+       (SELECT count(*) FROM alert_snapshots a
+        WHERE a.captured_at = b.captured_at) AS stored_rows
+FROM alert_collection_batches b
+ORDER BY b.captured_at DESC
+LIMIT 1;
+```
+
+The first observed scheduled batch after deployment was **December 7, 23:45:01.394159 EST** (`2026-12-08 04:45:01.394159` UTC). The query returned `record_count = 46` and `stored_rows = 46`. This verifies the deployed writer on a nonempty poll; zero-alert behavior was tested in isolation.

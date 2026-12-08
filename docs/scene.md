@@ -28,7 +28,7 @@ The components below were inspected at commit 886baad.
 The [reconnection change](https://github.com/VictorC55/CIDT/commit/a46da9b) is on a separate branch. The observed live disk script catches errors but can keep displaying its last successful snapshot. Verify the running revision before relying on automatic reconnection.
 
 ## Where a display can mislead
-The audited historical daemon did not check row age and included pending alerts. Runtime commit `897956b` adds age checks and filters to firing alerts. A successful poll with zero alerts writes no rows, so the previous batch can still look current. Test the transition from one alert to zero and a stopped writer separately.
+The audited historical daemon did not check row age and included pending alerts. Runtime commit `897956b` adds age checks and filters to firing alerts. The later explicit-batch migration records zero-alert success; updated readers are required. See [collection jobs](pipeline.md).
 
 ## Preserving operator intent
 The status daemon polls every 15 seconds by default. A manual highlight could be overwritten on the next refresh. The proposed design assigns LED state to automatic updates and body color, camera position and visibility to diagnostic actions. Test a refresh during a highlight, then reset the view and verify that live status survives.
@@ -192,7 +192,7 @@ Runtime commit `897956b` adds two checks:
 
 Both the bridge and daemon must be updated together. Pull the private repository, reload `mcp_files/kit_scripts/HTTPthreading.py` through **Developer → Script Editor**, then restart `python status_daemon.py` from `mcp_files`.
 
-Nine new offline tests and nine existing scene-restore tests passed. The workstation test below also verifies watchdog rendering and recovery. The 15-minute database-age expiry remains tested offline only. The watchdog cannot run while Kit's main loop is frozen. Empty successful alert polls have no batch row, so an old batch becomes unknown after the age limit rather than proving every alert cleared.
+Nine new offline tests and nine existing scene-restore tests passed. The workstation test below also verifies watchdog rendering and recovery. The 15-minute database-age expiry remains tested offline only. The watchdog cannot run while Kit's main loop is frozen. The subsequent explicit-batch migration addresses empty successful alert polls. Its database behavior was tested in temporary tables; rollout to the workstation reader remains required.
 
 ### December 7: watchdog expiry and recovery on the workstation
 

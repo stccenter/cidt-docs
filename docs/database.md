@@ -4,7 +4,7 @@ PostgreSQL holds CIDT's processed history. It can preserve a record after Promet
 ## Where the database lives
 PostgreSQL 18.4 runs on [Zifu’s Windows workstation](workstation.md), `DESKTOP-RBVO7LD` in Research Hall 255B. This PC has 64 GB of RAM and also runs Omniverse. The [collectors on .22](pipeline.md) write to `cidt_db` at `129.174.112.149:5432`. The 2 TB volume labeled Extreme SSD holds the live database. Its data directory is `F:\cidt` and PostgreSQL writes logs to `F:\cidt\log`. The nightly copy lives on .22. For a missing batch, compare the Windows log with the collector log using the same time zone.
 
-## Five tables
+## Original five tables
 | Table | Purpose | First restore |
 | --- | --- | ---: |
 | server_inventory | Asset identity and mapping | 176 |
@@ -22,3 +22,7 @@ The Python writer uses UTC. The history column stores a timestamp without a time
 Compare each observation with the previous one for the same IP, ordered by timestamp and ID. Keep both sides of the transition and calculate the time between them. A missing interval widens uncertainty. The first down sample gives a bound on when monitoring noticed a change.
 
 For a concrete example see [the controller recovery](recovery.md).
+
+## Alert batch metadata
+
+The December 7 migration adds `alert_collection_batches(captured_at, record_count)`. Each successful poll has a row even when no alerts are returned. `cidt_latest_alert_batch` is a view selecting the newest explicit batch or legacy snapshot timestamp. Neither object changes the historical row counts listed above. New nightly full-database dumps include the batch metadata; the older five-table restore did not test this addition.
