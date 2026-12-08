@@ -182,3 +182,14 @@ The follow-up query returned the same two firing alerts in a newer batch. Reacha
 
 ### Scope and next test
 This verifies consistency for one database-mapped scene node. Physical rack identity, all other node mappings, transition latency and behavior after updates stop remain untested. The next test should use an isolated input to check stale-state detection without interrupting production collection. The current daemon does not reject old rows, and a stopped daemon can leave its last display visible.
+
+## Stale-data detection
+
+Runtime commit `897956b` adds two checks:
+
+- **Database age.** Power and alert channels independently become violet when observations are missing or older than 15 minutes. Only firing alerts contribute severity.
+- **Daemon heartbeat.** After 60 seconds without a successful update, the bridge marks the last received nodes violet. A CIDT data status window shows waiting, recent, stale or unverified status. A successful update restores reported states.
+
+Both the bridge and daemon must be updated together. Pull the private repository, reload `mcp_files/kit_scripts/HTTPthreading.py` through **Developer → Script Editor**, then restart `python status_daemon.py` from `mcp_files`.
+
+Nine new offline tests and nine existing scene-restore tests passed. These validate logic, not live Kit rendering; workstation validation remains pending. The watchdog cannot run while Kit's main loop is frozen. Empty successful alert polls have no batch row, so an old batch becomes unknown after the age limit rather than proving every alert cleared.
