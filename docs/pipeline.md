@@ -11,7 +11,7 @@ If the database stops updating, start on **.22**. Opening Omniverse or reconnect
 
 Both entries use `*/5 * * * *` and `/root/anaconda3/bin/python3`. They run at minutes 00, 05, 10 and so on. Each run opens its own database connection and commits independently. One job can fail while the other succeeds.
 
-The scripts query `http://localhost:9090/api/v1/query`. Here, `localhost` means R002U10. The destination is PostgreSQL at `129.174.112.149:5432`. The workstation checkout at `D:\DCDT\victor_code` contains readers and experiments. Editing that checkout does not update the scripts cron runs on .22.
+The scripts query `http://localhost:9090/api/v1/query`. Here, `localhost` means R002U10. The destination is PostgreSQL at `129.174.112.149:5432`. The active workstation checkout at `D:\DCDT\cidt` contains readers and experiments. Editing that checkout does not update the scripts cron runs on .22.
 
 ## Follow a metrics batch
 1. Prometheus tries to scrape each configured endpoint every ten seconds. The metrics job asks for the latest `up` value and separate CPU, memory, disk, load, network and uptime measurements.

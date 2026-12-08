@@ -175,11 +175,11 @@ Metrics returned `2026-12-07 16:45:02.225315` UTC; alerts returned `2026-12-07 1
 ### What recovered, and what remains unknown
 - **Memory pressure eased.** Non-paged pool fell sharply after reboot and remained below half a GB at 11:57 with Omniverse open. The 13:10 photos show low overall RAM and handle counts, but no later pool reading.
 - **The counters have different scopes.** About 96,000 handles at 13:10 is a system-wide total. About 4.62 million before reboot belonged to one suspect process. Neither proves every handle was a thread handle; PoolMon allocations are a different measure.
-- **Scene checks followed in the evening.** Remote access and bridge update responses were later confirmed. Visual mapping and stale-data behavior still need testing; see [scene checks](scene.md).
+- **Scene checks followed in the evening.** Remote access and bridge update responses were later confirmed. A single-node database/material check and watchdog expiry/recovery were subsequently verified; see [scene checks](scene.md).
 - **The root cause remains open.** Rebooting relieved symptoms. It does not prove Windows Update, Omniverse, a driver or another component caused the buildup, or that it cannot recur. Compare later pool and handle readings with this baseline.
 - **The controller outage is separate.** This Windows restart and these PostgreSQL checks provide no new evidence about the earlier 129.174.21.66 OpenStack controller outage.
 
-Next, verify visible node identity and stale-data behavior, and continue comparing memory readings.
+Remaining checks include physical asset identity, database-age expiry on the workstation and continued memory comparisons.
 
 ### December 7, 17:54–17:58 EST: remote follow-up
 Yahya supplied Task Manager screenshots from his Remote Desktop session at home, confirming that remote access worked after reboot. At 17:54 EST the Memory tab showed 867 MB non-paged pool, 55.0 GB available RAM and 10.1 / 90.9 GB committed. The pool was higher than the morning's 263–428 MB readings, but still far below the pre-reboot 18.6 GB. These sparse samples do not establish a recurring leak. Omniverse was not visible in the supplied process-list portion; that alone is not a complete process check.

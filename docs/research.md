@@ -6,7 +6,7 @@ See [Research](publications.md) for the log benchmark, three project abstracts a
 ## Assistant and spatial actions
 The MCP server exposes inventory lookup, measurements, historical queries and scene controls. A bridge carries visualization requests to Omniverse. One example is to resolve a machine, retrieve its latest observations, focus its scene object, and clear a diagnostic highlight.
 
-Across 80 tasks, four models achieved an overall success rate of 81.25%. Fifty database checks matched their reference queries. Those checks test retrieval against the database. They cannot tell whether the physical asset matched the database.
+Across 80 attempts on 20 tasks, four models achieved an overall success rate of 81.25%. Fifty database checks matched their reference queries. Those checks test retrieval against the database. They cannot tell whether the physical asset matched the database.
 
 ## An assistant querying fleet history
 ![Qwen3.5-9B calls get_fleet_metric_trend and produces a CPU usage summary](assets/qwen-fleet-summary.png)

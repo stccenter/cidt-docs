@@ -28,7 +28,7 @@ The components below were inspected at commit 886baad.
 The [reconnection change](https://github.com/VictorC55/CIDT/commit/a46da9b) is on a separate branch. The observed live disk script catches errors but can keep displaying its last successful snapshot. Verify the running revision before relying on automatic reconnection.
 
 ## Where a display can mislead
-The daemon does not check the age of each current row. It also takes the worst severity in the most recent stored alert batch without filtering pending alerts. A successful poll with zero alerts writes no rows, so the previous batch can still look current. Test the transition from one alert to zero and a stopped writer separately.
+The audited historical daemon did not check row age and included pending alerts. Runtime commit `897956b` adds age checks and filters to firing alerts. A successful poll with zero alerts writes no rows, so the previous batch can still look current. Test the transition from one alert to zero and a stopped writer separately.
 
 ## Preserving operator intent
 The status daemon polls every 15 seconds by default. A manual highlight could be overwritten on the next refresh. The proposed design assigns LED state to automatic updates and body color, camera position and visibility to diagnostic actions. Test a refresh during a highlight, then reset the view and verify that live status survives.
@@ -103,7 +103,7 @@ Yahya opened **Developer > Script Editor** and ran the bridge. Its startup messa
 18:31:08 — 106 nodes -> changed 0, cleared 0, unchanged 212
 ```
 
-The 106 mapped nodes have 212 power and alert lights. The first cycle reported applying changes through the bridge; the second found all 212 lights unchanged. Neither run reported unmatched paths. This verifies that the daemon could read the database and receive successful bridge responses applying light states in that session. The single-node checks below examine database identity, freshness and LED materials. Physical hardware identity and stale-data behavior remain untested. Continuing updates require the daemon loop, not repeated manual single-cycle commands.
+The 106 mapped nodes have 212 power and alert lights. The first cycle reported applying changes through the bridge; the second found all 212 lights unchanged. Neither run reported unmatched paths. This verifies that the daemon could read the database and receive successful bridge responses applying light states in that session. The single-node checks below examine database identity, freshness and LED materials. Physical hardware identity remains untested. The later watchdog test is recorded below. Continuing updates require the daemon loop, not repeated manual single-cycle commands.
 
 ## STC repository and workstation transition
 The public documentation is [stccenter/cidt-docs](https://github.com/stccenter/cidt-docs). Runtime code now has its own private [stccenter/cidt](https://github.com/stccenter/cidt) repository, imported from the workstation's checked source revision with Victor Cao and Yahya Masri attribution. Prior credential-bearing history was not imported.
@@ -181,7 +181,7 @@ python -c "from db import query; print(query('SELECT alertname, alertstate, seve
 The follow-up query returned the same two firing alerts in a newer batch. Reachability matched the up material, and the firing critical alert matched the red alert material. The observations were collected sequentially, not as a synchronized latency measurement.
 
 ### Scope and next test
-This verifies consistency for one database-mapped scene node. Physical rack identity, all other node mappings, transition latency and behavior after updates stop remain untested. The next test should use an isolated input to check stale-state detection without interrupting production collection. The current daemon does not reject old rows, and a stopped daemon can leave its last display visible.
+This verifies consistency for one database-mapped scene node. Physical rack identity, all other node mappings and transition latency remain untested. The later watchdog test below checks loss and recovery of daemon updates; database-age expiry still needs a workstation test with isolated input.
 
 ## Stale-data detection
 
@@ -192,4 +192,56 @@ Runtime commit `897956b` adds two checks:
 
 Both the bridge and daemon must be updated together. Pull the private repository, reload `mcp_files/kit_scripts/HTTPthreading.py` through **Developer → Script Editor**, then restart `python status_daemon.py` from `mcp_files`.
 
-Nine new offline tests and nine existing scene-restore tests passed. These validate logic, not live Kit rendering; workstation validation remains pending. The watchdog cannot run while Kit's main loop is frozen. Empty successful alert polls have no batch row, so an old batch becomes unknown after the age limit rather than proving every alert cleared.
+Nine new offline tests and nine existing scene-restore tests passed. The workstation test below also verifies watchdog rendering and recovery. The 15-minute database-age expiry remains tested offline only. The watchdog cannot run while Kit's main loop is frozen. Empty successful alert polls have no batch row, so an old batch becomes unknown after the age limit rather than proving every alert cleared.
+
+### December 7: watchdog expiry and recovery on the workstation
+
+Yahya updated the STC checkout and reloaded the bridge through **Developer → Script Editor**. These commands ran in PowerShell:
+
+```powershell
+cd D:\DCDT\cidt
+git pull --ff-only
+```
+
+Open and run `D:\DCDT\cidt\mcp_files\kit_scripts\HTTPthreading.py` in the Script Editor, then run:
+
+```powershell
+cd D:\DCDT\cidt\mcp_files
+python status_daemon.py --once
+```
+
+The supplied output was:
+
+```text
+[bridge] stopped previous instance
+[bridge] listening on 100.69.92.1:8811 - ops: ... set_light_states ...
+[23:22:42] 106 nodes (0 stale/unknown) -> changed 123, cleared 0, unchanged 89
+```
+
+The bridge operation list is abbreviated above. The daemon result is transcribed as supplied; its local time is EST.
+
+![Initial CIDT data status window reporting recent data and zero unmatched nodes](assets/freshness-startup-dec7.png)
+
+*The initial panel shows RECENT DATA, 0 stale/unknown, 0 unmatched and a last update 16 seconds earlier.*
+
+After the single cycle, Yahya left Omniverse open without further daemon updates. The next screenshot shows:
+
+```text
+STALE: no daemon update for 89s. Violet = unknown, not down.
+```
+
+![CIDT status panel reporting no daemon update for 89 seconds with violet rack LEDs](assets/watchdog-stale-dec7.png)
+
+*The visible mapped LEDs changed to violet. This captures the expired state at 89 seconds; it does not measure the exact frame when the 60-second threshold was crossed.*
+
+The recovery step was to resume continuous updates in PowerShell:
+
+```powershell
+python status_daemon.py
+```
+
+![CIDT status panel back to recent data with normal light states after updates resume](assets/watchdog-recovered-dec7.png)
+
+*The recovery screenshot shows RECENT DATA, 0 stale/unknown, 0 unmatched and last update 4 seconds ago. Violet indicators reverted to reported states. No post-restart terminal output was supplied for this step.*
+
+This test verifies loss-of-daemon detection and visible recovery on the workstation. It did not stop the collectors or prove database-age expiry, all-node physical identity, or exact recovery latency. Keep the daemon running for continuous updates.

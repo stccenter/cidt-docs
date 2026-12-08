@@ -15,11 +15,11 @@ A response from a metrics endpoint tells us the endpoint is reachable. A row in 
 - [Review the proposed study](study.md) for the next experiment and its limits.
 
 ## What we know
-These are observations from December 5, 2026. This documentation does not poll the live system.
+These are dated observations from December 5–7, 2026. This documentation does not poll the live system.
 
 | Layer | Evidence | Open question |
 | --- | --- | --- |
 | Collection | 113 of 176 targets responded | Which silent machines should be online? |
 | Storage | Five consecutive batches held 176 distinct IPs each | Are all individual fields fresh? |
 | Recovery | Manual restore verified and first scheduled archive created | Can the application reconnect after restore? |
-| Visualization | [106 distinct paths for 176 assets](scene.md) | Do they resolve to the correct physical machines? |
+| Visualization | [106 mapped nodes; one node checked against database and materials; watchdog expiry and recovery observed](scene.md) | Physical identity, database-age expiry and transition latency remain open. |
