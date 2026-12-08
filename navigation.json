@@ -27,7 +27,7 @@
   {
     "group": "System",
     "id": "workstation",
-    "title": "Zifu’s Windows workstation"
+    "title": "Zifu\u00e2\u20ac\u2122s Windows workstation"
   },
   {
     "group": "System",
@@ -38,6 +38,11 @@
     "group": "System",
     "id": "scene",
     "title": "Omniverse and asset mapping"
+  },
+  {
+    "group": "Operations",
+    "id": "handoff",
+    "title": "Startup and STC handoff"
   },
   {
     "group": "Operations",

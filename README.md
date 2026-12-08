@@ -19,6 +19,8 @@ Public research and engineering documentation for the NSF Spatiotemporal Innovat
 
 ## Operations
 
+- [Startup and STC handoff](docs/handoff.md)
+
 - [Alerts and blind spots](docs/alerts.md)
 - [Backups and recovery](docs/backup.md)
 

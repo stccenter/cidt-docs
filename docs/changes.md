@@ -1,10 +1,16 @@
 # Change log
 What we checked, what changed, and what we still cannot explain. Dates are the days of the investigation; these pages do not poll the live system.
 
+## December 8, 2026
+
+- **Collector source is preserved under STC.** Credential-free copies of both deployed scripts, original hashes and dependency versions are now in the private runtime repository. Live cron paths remain unchanged.
+- **The handoff distinguishes owned copies from verified installations.** Yahya Masri is the primary maintainer. The startup guide lists commands, configuration and asset locations; a backup maintainer and the live Kit/CAD completeness checks remain open.
+- **Two scene checks are ready to run.** Runtime `21f9333` adds an isolated expired-input test and MCP marker/reset test with snapshot restoration. Compilation and restoration failure-path checks passed; live workstation results are pending.
+
 ## December 7, 2026
 Yahya restarted Zifu's workstation in person. Collection recovered, remote access worked from home, and the bridge accepted light updates that evening. A retained-handle leak in the Windows Update host is the leading hypothesis; the root cause remains unconfirmed.
 
-- **Empty alert polls now have a record.** The collector writes a batch timestamp and count atomically with its alert rows. Isolated PostgreSQL tests verified clearing, failure rollback and expiry. Updated workstation readers still need to be loaded. See [collection jobs](pipeline.md).
+- **Empty alert polls now have a record.** The collector writes a batch timestamp and count atomically with its alert rows. Isolated PostgreSQL tests verified clearing, failure rollback and expiry. The updated workstation reader and local MCP smoke test subsequently passed. See [collection jobs](pipeline.md).
 - **MCP works without a model host for tool testing.** The actual stdio server exposed 23 tools; three read-only tools succeeded against live PostgreSQL through .22. Model reasoning and spatial calls were not tested. See [MCP deployment](research.md).
 - **Stale data gets an explicit state.** Runtime commit `897956b` adds violet indicators for observations older than 15 minutes and a 60-second watchdog for missing daemon updates. All 18 offline tests passed. On the workstation, the panel showed STALE at 89 seconds without updates and visible LEDs turned violet; after updates resumed it showed RECENT DATA with 0 stale/unknown and 0 unmatched. Database-age expiry remains tested offline only. See [scene freshness](scene.md#stale-data-detection).
 

@@ -33,3 +33,21 @@ python testing_files/mcp_readonly_smoke.py 10.192.20.106
 ```
 
 Keep the normal daemon running. This check does not edit the scene or database.
+
+### Database tools verified on Zifu's workstation
+
+Yahya ran the same smoke test locally after updating to `ee2f886`:
+
+```powershell
+cd D:\DCDT\cidt
+python testing_files/mcp_readonly_smoke.py 10.192.20.106
+```
+
+```text
+PASS initialize/list_tools: 23 tools
+PASS get_fleet_health
+PASS get_active_alerts
+PASS resolve_node
+```
+
+This verifies the actual MCP stdio server and three database tools on the workstation. No model or scene mutation was involved.

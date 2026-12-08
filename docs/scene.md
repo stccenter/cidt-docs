@@ -245,3 +245,21 @@ python status_daemon.py
 *The recovery screenshot shows RECENT DATA, 0 stale/unknown, 0 unmatched and last update 4 seconds ago. Violet indicators reverted to reported states. No post-restart terminal output was supplied for this step.*
 
 This test verifies loss-of-daemon detection and visible recovery on the workstation. It did not stop the collectors or prove database-age expiry, all-node physical identity, or exact recovery latency. Keep the daemon running for continuous updates.
+
+### December 7: explicit-batch reader running
+
+Yahya fast-forwarded the workstation from `897956b` to `ee2f886`, then ran `python status_daemon.py --once` and `python status_daemon.py` from `D:\DCDT\cidt\mcp_files`.
+
+```text
+[23:48:32] 106 nodes (0 stale/unknown) -> changed 0, cleared 0, unchanged 212
+[23:48:43] 106 nodes (0 stale/unknown) -> changed 0, cleared 0, unchanged 212
+[23:48:58] 106 nodes (0 stale/unknown) -> changed 0, cleared 0, unchanged 212
+[23:49:13] 106 nodes (0 stale/unknown) -> changed 0, cleared 0, unchanged 212
+[23:49:28] 106 nodes (0 stale/unknown) -> changed 0, cleared 0, unchanged 212
+```
+
+![Updated workstation reader running with recent data and successful repeated cycles](assets/alert-batch-reader-live-dec7.png)
+
+*The status window reports RECENT DATA, 0 stale/unknown, 0 unmatched and last update 2 seconds ago. This verifies the updated reader operates against the migrated database; it does not force an empty production batch.*
+
+The subsequent isolated-expiry and reversible MCP scene tests are prepared in runtime `21f9333`; live execution remains pending. See the [startup and handoff guide](handoff.md).

@@ -72,7 +72,7 @@ Neither writer automatically backfills missed intervals. The [September incident
 
 Runtime `ee2f886` adds `alert_collection_batches` and the `cidt_latest_alert_batch` view. Updated scene and MCP readers select this batch and filter firing alerts. A successful zero-row batch clears the previous alert set; a failed transaction leaves the previous batch available to age out. Historical snapshots remain readable through a fallback in the view.
 
-The additive schema and collector patch were installed on .22's database write path on December 7. The old collector was backed up, its replacement compiled with the deployed interpreter, and cron was left unchanged. The workstation daemon and any running MCP server must be updated to use the new batch view.
+The additive schema and collector patch were installed on .22's database write path on December 7. The old collector was backed up, its replacement compiled with the deployed interpreter, and cron was left unchanged. The workstation daemon and local MCP smoke test subsequently ran successfully at `ee2f886`. Other MCP installations need the updated reader.
 
 Six scenarios passed using real PostgreSQL temporary tables with rollback: historical fallback, empty success, pending-alert filtering, transaction rollback, missing batch and expired empty batch. Four collector tests passed, along with nine freshness tests, eight MCP validation tests and seventeen existing semantic/freshness tests. No synthetic empty batch was inserted into production.
 
