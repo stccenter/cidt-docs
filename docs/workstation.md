@@ -217,8 +217,18 @@ This supports a suspected handle leak associated with the Windows Update host ra
 
 ## December 8: Windows Update restart
 
-Yahya had closed the Chrome Remote Desktop tab earlier, around midnight or 1 a.m., after work on the live asset snapshot. He later went to Research Hall 255B for an unrelated reason and found Zifu's workstation at the Windows sign-in screen. After signing in, he found Omniverse and the open terminals closed, as after a restart. The tab closure was a disconnect; the Windows logs establish that the PC rebooted later that morning.
+Yahya had closed the Chrome Remote Desktop tab earlier, around midnight or 1 a.m., after work on the live asset snapshot. He later went to Research Hall 255B for an unrelated reason and found Zifu's workstation at the Windows sign-in screen. After signing in around 4:30 p.m., he found Omniverse and the open terminals closed. The tab closure was a disconnect; the Windows logs establish that the PC rebooted later that morning.
 
 At **7:29:09 a.m. Eastern**, System event 1074 records `MoUsoCoreWorker.exe` (Windows Update) initiating a planned restart. Windows reported its last boot at **7:29:33 a.m. Eastern**. This is separate from the **December 7, 11:32:03 a.m.** event, which records `StartMenuExperienceHost.exe` initiating a restart on behalf of `DESKTOP-RBVO7LD\Omniverse`, reason “Other (Unplanned),” and aligns with Yahya's in-person restart during the memory investigation. The December 8 event does not name the specific update or explain why it was scheduled at 7:29 a.m.
 
-Post-restart metrics and alert writes, bridge startup and scene refresh were not verified at that checkpoint. The event explains why Omniverse and the terminals were closed; it does not establish how long the scene was unavailable, whether the database feeds resumed, or whether the memory buildup recurred. Update History would identify which update installed. The suspected retained-handle cause remains unconfirmed.
+### Dec 8 collection audit (checked Dec 9)
+From the workstation's PostgreSQL 18 `psql` session, two read-only queries checked five-minute intervals across the full Eastern calendar day Dec 8 (UTC range `2026-12-08 05:00` through, but not including, `2026-12-09 05:00`). `date_bin` grouped the collector's UTC timestamps into expected five-minute buckets.
+
+| Feed | Expected | Observed | Missing | Other check |
+| --- | ---: | ---: | ---: | --- |
+| Metrics history | 288 batches | 288 | 0 | Every batch had 176 rows and 176 distinct hosts; 0 incomplete batches. |
+| Alert snapshots | 288 markers | 288 | 0 | 0 duplicate markers; every marker's record count matched stored snapshots; 13,248 alert rows across the day. |
+
+This verifies a complete five-minute database record for each expected interval on Dec 8, including the restart period. It does **not** mean PostgreSQL accepted writes during the shutdown/boot seconds: a brief interruption could occur within an interval. The audit did not inspect PostgreSQL startup logs or collector execution logs, so it cannot give the exact time the database became available or establish whether a scheduled attempt briefly failed and retried. It also does not archive every ten-second Prometheus scrape or prove the validity of every metric value. The 4:30 p.m. login time is Yahya's recollection, not a Windows log timestamp.
+
+Database collection and scene availability are separate. The Windows restart closed Omniverse and its bridge process; the Dec 8 database audit does not verify when the bridge was restarted or when the scene resumed updates. The restart event still does not identify the specific Windows update. The suspected retained-handle cause of the earlier memory buildup remains unconfirmed.
