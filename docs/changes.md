@@ -3,7 +3,10 @@ Operational findings from the CIDT infrastructure. These dated observations are 
 
 ## December 8, 2026
 
-- **Windows Update restarted the workstation at 7:29 a.m.** The System log records the restart and a boot at 7:29:33. Omniverse and open terminals were later found closed. Post-restart database and scene recovery were not verified then. See the [workstation incident](workstation.md).
+Windows Update restarted Zifu's workstation early that morning, leaving Omniverse and its terminals closed. The restart interrupted the live scene; recovery of the database feeds and scene was not confirmed in the supplied checks. The reason Windows scheduled it remains unknown. See the [workstation incident timeline](workstation.md).
+
+- **Windows Update initiated a planned restart at 7:29 a.m.** Event 1074 names `MoUsoCoreWorker.exe`; Windows reported boot at 7:29:33. Yahya had closed the Remote Desktop tab earlier and later found the workstation at sign-in while already at Research Hall 255B for an unrelated reason. Closing the tab would normally disconnect the session; the event log identifies Windows Update as the restart initiator. It does not identify the update or explain its schedule.
+- **The two restarts are distinct.** The Dec 7 event records `StartMenuExperienceHost.exe` restarting the PC on behalf of `DESKTOP-RBVO7LD\Omniverse` at 11:32:03 a.m., reason “Other (Unplanned).” That aligns with Yahya's in-person restart during the memory investigation. The Dec 8 event is the later Windows Update restart.
 
 - **The live asset snapshot is preserved.** All 29 bundle checksums matched. STC now holds nine live USD layers and the supplied Kit app/extension source, excluding two generated cache files. The two referenced texture paths are missing; NVIDIA material dependencies and the resolved build environment remain to be completed.
 - **Both scene checks passed on the workstation.** Expired input changed two lights, an MCP annotation appeared and reset, and the original scene snapshot restored with zero mismatches. Yahya confirmed the visual transition.
