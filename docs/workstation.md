@@ -213,3 +213,10 @@ Non-paged pool was lower than the 867 MB Task Manager reading at 17:54. The earl
 **The leading explanation is retained thread-object handles in the process hosting Windows Update.** Before reboot, PoolMon attributed about 15.44 GiB to thread objects, while the Windows Update host held about 4.62 million handles and only 18 running threads. The similar counts suggest that thread objects remained allocated after their execution ended. Closing Omniverse released substantial committed memory but left the large non-paged pool in place. Restarting Windows cleared the buildup, and it remained far below its previous level after Omniverse and live updates resumed.
 
 This supports a suspected handle leak associated with the Windows Update host rather than attributing the kernel-pool buildup to Omniverse. It remains a hypothesis: individual handle types and ownership were not inspected, targeted termination never succeeded, and reboot reset many components at once. A driver or another component could still be involved. The evidence does not establish a specific Windows Update defect, a permanent fix, or the cause of the separate September incident. If the pool grows again, capture PoolMon tags and per-process handle counts together before restarting.
+
+
+## December 8: Windows Update restart
+
+The Windows System log records Windows Update initiating a planned restart at **7:29:09 a.m. Eastern**. Windows reported its last boot at **7:29:33 a.m. Eastern**. This was separate from Yahya's December 7 in-person restart. Later that day Omniverse and the previously open terminals were closed. The event identifies Windows Update as the restart source, but not the specific update.
+
+Post-restart metrics and alert writes, bridge startup and scene refresh were not verified at that checkpoint. This event alone does not establish how long the scene was unavailable or whether the memory buildup recurred. The suspected retained-handle cause remains unconfirmed.

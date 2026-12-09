@@ -1,14 +1,14 @@
 # Change log
-Operational findings recorded on each date. This page reflects historical checks, not a live system feed.
+Operational findings from the CIDT infrastructure. These dated observations are not a live system feed.
 
 ## December 8, 2026
 
+- **Windows Update restarted the workstation at 7:29 a.m.** The System log records the restart and a boot at 7:29:33. Omniverse and open terminals were later found closed. Post-restart database and scene recovery were not verified then. See the [workstation incident](workstation.md).
 
 - **The live asset snapshot is preserved.** All 29 bundle checksums matched. STC now holds nine live USD layers and the supplied Kit app/extension source, excluding two generated cache files. The two referenced texture paths are missing; NVIDIA material dependencies and the resolved build environment remain to be completed.
 - **Both scene checks passed on the workstation.** Expired input changed two lights, an MCP annotation appeared and reset, and the original scene snapshot restored with zero mismatches. Yahya confirmed the visual transition.
 
 - **Collector source is preserved under STC.** Credential-free copies of both deployed scripts, original hashes and dependency versions are now in the private runtime repository. Live cron paths remain unchanged.
-- **The handoff distinguishes owned copies from verified installations.** Yahya Masri is the primary maintainer. The startup guide lists commands, configuration and asset locations; a backup maintainer and the live Kit/CAD completeness checks remain open.
 
 ## December 7, 2026
 The workstation restart cleared the severe non-paged-pool buildup. Database collection resumed, remote access worked, and the Omniverse bridge accepted status updates. The Windows Update host remains a suspected source; the cause is unconfirmed. See the [workstation incident timeline](workstation.md).
@@ -30,7 +30,7 @@ We found where most of the unexplained memory was going. We could not release it
 - **Opening the app does not start this data path.** The source and built setup code matched and contained no CIDT reader startup. Victor's instructions require the bridge inside Composer and the daemon in a separate terminal. Bridge updates were tested on December 7.
 - **The standalone simulation is a replay.** The separate D: script starts from historical row ID 1 and colors disk usage above 80%. It also changes instancing and material bindings. We have not established that it ran during the freeze.
 - **Windows Update is the strongest lead.** PoolMon showed 15.44 GiB allocated to thread objects. The process hosting Windows Update held 4.62 million handles, about 94% of the system total. The numbers point toward retained thread handles, but we have not inspected their types or proved the cause. See the [memory investigation](workstation.md).
-- **Stopping the service did not fix it.** Windows Update stayed at the same stop checkpoint. A targeted kill timed out, and an alternate PowerShell attempt hung too. The memory stayed allocated. We paused further attempts and did not restart the PC while Yahya was off campus.
+- **Stopping the service did not fix it.** Windows Update stayed at the same stop checkpoint. A targeted kill timed out, and an alternate PowerShell attempt hung too. The memory stayed allocated. We paused further attempts while Yahya was off campus; he later restarted the workstation on December 7.
 - **Remote access needs a recovery plan.** The newest supplied installer event was an October 23 start for Chrome Remote Desktop's update, with no later completion in the supplied output. The installer counters did not move during our check. We left it alone and extracted PoolMon from the downloaded WDK files instead.
 - **Collection was still working.** At 17:54 EST, R002U10 (`10.192.20.22`) could query PostgreSQL on Zifu's desktop. The latest data was four minutes old. Each of the last six batches contained all 176 targets, including those whose scrapes failed.
 - **Today's backup was readable.** The scheduled copy completed at 03:18 EST. Its checksum and full archive decode passed. This checks the file; we have not restored this particular copy into a database. See [backups](backup.md).

@@ -31,7 +31,7 @@ The deployed collector scripts on .22, the CAD assets and the custom Kit applica
 
 | Gap | What would close it |
 | --- | --- |
-| Reproducible deployment | Record the source revision and deployment procedure for the .22 collectors, Kit app, CAD assets and MCP client/server, including dependencies and configuration variable names. Keep credentials outside public docs. |
+| Reproducible deployment | Record the source revision and deployment procedure for the .22 collectors, Kit app, CAD assets and MCP client/server, including dependencies and configuration variable names. Keep credentials out of tracked files. |
 | Asset identity and coverage | Reconcile the roughly 600-machine facility, 176 monitored targets and 106 mapped nodes; verify rack position and physical identity with an asset owner. |
 | Empty alert batches | The explicit-batch schema and collector patch are installed and isolated PostgreSQL tests passed. The updated workstation reader ran successfully; no empty production poll was forced. |
 | Source-age failure | Expired input was tested in isolation on December 8; the lights changed and the original scene restored. A real upstream outage and full transition latency remain unmeasured. |

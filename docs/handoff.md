@@ -57,7 +57,6 @@ The collectors are already scheduled by root cron every five minutes. Their path
 | Artifact | Status |
 | --- | --- |
 | Runtime repository | `stccenter/cidt` is private; authenticated account has admin access. Bridge, daemon, MCP and test code are tracked. |
-| Documentation repository | `stccenter/cidt-docs` is public and deploys to Vercel. Hosting is under Yahya's Vercel project. |
 | Deployed collectors | Source copies are preserved in private `ops/collectors`, with credentials replaced by environment lookups and deployed/exported hashes recorded. Live cron does not yet deploy from this checkout. |
 | Repository CAD copies | `context_Files/NamedScene_v4.usd` and `Cluster.usd` are tracked. The live main scene differs from the older copy; Cluster matches. All nine supplied live USD layers are now preserved under deployment/workstation/CAD in the private repo. Two external textures and NVIDIA material libraries remain outside the bundle. |
 | Custom Kit application | Lives under `C:\Users\Omniverse\Documents\kit-app-template`; the supplied app configuration and STC extension are now preserved under deployment/workstation/Kit in the private repo. Template revision and release VERSION are recorded below; the resolved SDK and extension lock still need capture. |
