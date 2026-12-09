@@ -20,4 +20,4 @@ Replay identical observations with normal updates, a failed scrape, a paused wri
 Count all eligible transitions, including those with no visible update. Report mapping coverage, false healthy displays, missed transitions, median delay and the 95th percentile for observed transitions. Do not impute zero delay for missing events.
 
 ## Evidence so far
-The [controller recovery](recovery.md) gives us a partial timing trace. The [September gap](gap.md) demonstrates a failure mode. Neither case measures rendered scene accuracy.
+The December 3 controller recovery in the [change log](changes.md#december-3-2026) gives us a partial timing trace. The [September gap](gap.md) demonstrates a failure mode. Neither case measures rendered scene accuracy.

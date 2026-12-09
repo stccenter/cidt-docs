@@ -1,14 +1,8 @@
 # Change log
-What we checked, what changed, and what we still cannot explain. Dates are the days of the investigation; these pages do not poll the live system.
+Operational findings recorded on each date. This page reflects historical checks, not a live system feed.
 
 ## December 8, 2026
 
-- **The model is visible in the docs.** New studio views render the preserved USD assembly, with simplified detail and neutral materials. The original CAD files remain in the private runtime repository.
-- **Research provenance is clearer.** The archived 80 model attempts match Victor's poster totals. The original LM Studio runner and later OpenRouter regression suite are documented separately, with rerun requirements and the ASSIP internship context.
-- **Navigation uses CIDT branding.** The supplied logo and icon identify the site; page titles follow “Docs · CIDT” and “Architecture · CIDT.” The opening group is Get started, and the workstation label's text encoding is corrected.
-
-
-- **The template build is identified.** The checkout is `216e9253d827ecbefbd24e3d0fcc5251017b22c1`; release VERSION is `107.3+main.0.216e9253.local`. Neither missing texture was found in the cache search. A separate portable-scene plan is documented in the [handoff guide](handoff.md); implementation and clean-build validation remain pending.
 
 - **The live asset snapshot is preserved.** All 29 bundle checksums matched. STC now holds nine live USD layers and the supplied Kit app/extension source, excluding two generated cache files. The two referenced texture paths are missing; NVIDIA material dependencies and the resolved build environment remain to be completed.
 - **Both scene checks passed on the workstation.** Expired input changed two lights, an MCP annotation appeared and reset, and the original scene snapshot restored with zero mismatches. Yahya confirmed the visual transition.
@@ -17,18 +11,16 @@ What we checked, what changed, and what we still cannot explain. Dates are the d
 - **The handoff distinguishes owned copies from verified installations.** Yahya Masri is the primary maintainer. The startup guide lists commands, configuration and asset locations; a backup maintainer and the live Kit/CAD completeness checks remain open.
 
 ## December 7, 2026
-Yahya restarted Zifu's workstation in person. Collection recovered, remote access worked from home, and the bridge accepted light updates that evening. A retained-handle leak in the Windows Update host is the leading hypothesis; the root cause remains unconfirmed.
+The workstation restart cleared the severe non-paged-pool buildup. Database collection resumed, remote access worked, and the Omniverse bridge accepted status updates. The Windows Update host remains a suspected source; the cause is unconfirmed. See the [workstation incident timeline](workstation.md).
 
 - **Empty alert polls now have a record.** The collector writes a batch timestamp and count atomically with its alert rows. Isolated PostgreSQL tests verified clearing, failure rollback and expiry. The updated workstation reader and local MCP smoke test subsequently passed. See [collection jobs](pipeline.md).
 - **MCP works without a model host for tool testing.** The actual stdio server exposed 23 tools; three read-only tools succeeded against live PostgreSQL through .22. Model reasoning and spatial calls were not tested. See [MCP deployment](research.md).
 - **Stale data gets an explicit state.** Runtime commit `897956b` adds violet indicators for observations older than 15 minutes and a 60-second watchdog for missing daemon updates. All 18 offline tests passed. On the workstation, the panel showed STALE at 89 seconds without updates and visible LEDs turned violet; after updates resumed it showed RECENT DATA with 0 stale/unknown and 0 unmatched. The later December 8 scene test used isolated expired input; no production writer was stopped. See [scene freshness](scene.md#stale-data-detection).
 
-- **Memory pressure eased.** Non-paged pool fell from about 18.6 GB to 263 MB after reboot, reached 428 MB with Omniverse open, measured 867 MB at 17:54 EST, and fell to 698.73 MiB at 19:00 with Omniverse and the daemon running. See the [recovery timeline](workstation.md) for the full readings and comparison limits.
+- **Memory pressure eased.** Non-paged pool fell from about 18.6 GB to 263 MB after reboot, reached 428 MB with Omniverse open, measured 867 MB at 17:54 EST, and fell to 698.73 MiB at 19:00 with Omniverse and the daemon running. See the [workstation incident timeline](workstation.md) for the full readings and comparison limits.
 - **Collection remained complete.** Both feeds had fresh rows at 11:45 EST. The evening audit found all 77 five-minute metrics batches from 11:35 to 17:55, each containing 176 distinct targets. The latest backup passed checksum and full decode; it predates the restart.
 - **The bridge accepted light updates.** At 18:30 EST, a daemon cycle reported 123 changed and 89 unchanged lights for 106 nodes. A second cycle found all 212 unchanged. The later single-node check matched database identity, reachability, firing alerts and LED mesh materials for 10.192.20.106. A newer alert batch confirmed continued collection. Physical identity remains untested; the later watchdog test verified missing-update detection and recovery. See [scene checks](scene.md).
-- **STC now hosts the runtime.** Public docs moved to stccenter/cidt-docs; stccenter/cidt is private. Yahya switched the bridge and daemon to `D:\DCDT\cidt`. The dry run, two update cycles and six displayed continuous cycles succeeded.
 - **Three critical storage alerts remain.** The evening audit found a read-only filesystem on 10.192.20.106 and critical disk space on 129.174.21.88 and 10.192.20.21. No remediation was attempted.
-- **The custom domain is attached.** Vercel lists www.cidt.space on the CIDT project, with cidt.space redirecting to it. DNS was incomplete at the initial check.
 
 ## December 6, 2026
 We found where most of the unexplained memory was going. We could not release it. The database kept collecting observations while we investigated.
@@ -65,5 +57,5 @@ We reduced alert noise and removed a remote-storage configuration that was no lo
 We confirmed the monitoring host, extended retention and recovered disk space. Yahya also brought the OpenStack controller back online.
 
 - **Prometheus runs on 10.192.20.22.** We verified R002U10 as the monitoring host and changed local retention from 15 days to one year. Existing history remained queryable. A longer retention setting does not recreate data already deleted.
-- **The controller's recovery was measurable.** Yahya brought `129.174.21.66` back online. The recorded boot and first successful scrape were about 42 seconds apart; later database checks located the first stored recovery row. We have no timestamped proof of when the scene displayed it. See the [recovery timeline](recovery.md).
+- **The controller's recovery was measurable.** Yahya brought `129.174.21.66` back online. The recorded boot and first successful scrape were about 42 seconds apart; later database checks located the first stored recovery row. We have no timestamped proof of when the scene displayed it. See the [controller recovery timeline](changes.md#december-3-2026).
 - **Removing old datasets freed most of the disk.** Four approved legacy datasets were deleted, reducing root filesystem usage from 76% to 4%. A backup of those deleted datasets was not established.

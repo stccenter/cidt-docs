@@ -21,7 +21,7 @@ The Python writer uses UTC. The history column stores a timestamp without a time
 ## Reading a transition
 Compare each observation with the previous one for the same IP, ordered by timestamp and ID. Keep both sides of the transition and calculate the time between them. A missing interval widens uncertainty. The first down sample gives a bound on when monitoring noticed a change.
 
-For a concrete example see [the controller recovery](recovery.md).
+For a concrete example, see the December 3 recovery timeline in the [change log](changes.md#december-3-2026).
 
 ## Alert batch metadata
 

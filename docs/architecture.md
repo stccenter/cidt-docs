@@ -25,7 +25,7 @@ The live path is **exporters → Prometheus on .22 → two five-minute collector
 
 MCP is a separate interface for assistant queries and scene actions. It is not required for automatic LED updates. Historical replay, forecasting and log-classification experiments are separate research paths; they should not be treated as continuously running production services without deployment evidence.
 
-The public `stccenter/cidt-docs` repository supplies the Vercel documentation site. The private `stccenter/cidt` repository supplies the verified workstation bridge and daemon. The deployed collector scripts on .22, the CAD assets and the custom Kit application have separate locations; cloning the runtime repository alone has not been shown to recreate the whole installation.
+The deployed collector scripts on .22, the CAD assets and the custom Kit application have separate locations; cloning the runtime repository alone has not been shown to recreate the whole installation.
 
 ## What the handoff still needs
 
@@ -39,4 +39,4 @@ The public `stccenter/cidt-docs` repository supplies the Vercel documentation si
 | Recovery and ownership | Name maintainers and escalation contacts; rehearse startup after reboot and application access after a restore, and verify alert-email receipt. |
 | Assistant deployment | Identify the currently used model, client, MCP server command, tool version and permissions. Historical benchmark results do not establish today's active setup. |
 
-These are documentation or verification gaps, not evidence that every listed component is broken. Controlled expired-input and reversible MCP scene tests passed on December 8. The project can now plan complete transition measurements and a model-driven evaluation.
+Controlled expired-input and reversible MCP scene tests passed on December 8. The project can now plan complete transition measurements and a model-driven evaluation.

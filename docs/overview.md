@@ -14,7 +14,6 @@ A response from a metrics endpoint tells us the endpoint is reachable. A row in 
 
 ## Where to start
 - [Explore CIDT research](publications.md) by Yahya Masri, Emily Ma, Victor Cao and their collaborators.
-- [Follow one controller through a recovery](recovery.md) to see how the clocks line up.
 - [Read about the 18-day gap](gap.md) to see how the twin can lose sight of the entire inventory.
 - [Review the proposed study](study.md) for the next experiment and its limits.
 
