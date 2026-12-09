@@ -232,3 +232,27 @@ From the workstation's PostgreSQL 18 `psql` session, two read-only queries check
 This verifies a complete five-minute database record for each expected interval on Dec 8, including the restart period. It does **not** mean PostgreSQL accepted writes during the shutdown/boot seconds: a brief interruption could occur within an interval. The audit did not inspect PostgreSQL startup logs or collector execution logs, so it cannot give the exact time the database became available or establish whether a scheduled attempt briefly failed and retried. It also does not archive every ten-second Prometheus scrape or prove the validity of every metric value. The 4:30 p.m. login time is Yahya's recollection, not a Windows log timestamp.
 
 Database collection and scene availability are separate. The Windows restart closed Omniverse and its bridge process; the Dec 8 database audit does not verify when the bridge was restarted or when the scene resumed updates. The restart event still does not identify the specific Windows update. The suspected retained-handle cause of the earlier memory buildup remains unconfirmed.
+
+## December 9: memory and update check
+
+At about **1:42 a.m. Eastern**, Yahya shared a Task Manager screenshot with Omniverse and `NamedScene_v4.usd` open. He had not started the bridge or run a status-daemon command. The Memory panel showed:
+
+| Reading | Value |
+| --- | ---: |
+| In use (compressed) | 27.8 GB (5.6 GB) |
+| Available | 36.0 GB |
+| Committed | 49.0 / 90.9 GB |
+| Cached | 35.8 GB |
+| Paged pool | 2.3 GB |
+| Non-paged pool | 1,018 MB |
+| GPU | 90%, 64 °C |
+
+This single checkpoint is far below the earlier ~18.6 GB non-paged-pool reading. It does not establish a trend or the cause of the prior buildup. Since the bridge and daemon were not started, the open scene is not evidence of current telemetry reaching the display.
+
+![Task Manager memory with Omniverse and the scene open, before the bridge or daemon was started](assets/task-manager-omniverse-dec9.png)
+
+Windows Update Settings, photographed at about **1:41 a.m.**, showed a restart pending for **2026-12 .NET Framework Security Update (KB5137282)** and an install error `0x8024a217` for **Windows 11, version 25H2**. Update History showed a **failed Windows 11, version 25H2** installation on Dec 8 with error `0xc190020e`; it also listed the **2026-10 .NET Framework Security Update (KB5127690)** as successfully installed Dec 7. These entries describe update status only. They do not establish which update caused the 7:29 a.m. restart, whether the pending .NET restart is the same event, or why 25H2 failed.
+
+![Windows Update status showing pending restart and the 25H2 install error](assets/windows-update-status-dec9.png)
+
+![Windows Update History showing the failed 25H2 attempt and installed quality updates](assets/windows-update-history-dec9.png)
