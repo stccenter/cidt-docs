@@ -251,8 +251,16 @@ This single checkpoint is far below the earlier ~18.6 GB non-paged-pool reading.
 
 ![Task Manager memory with Omniverse and the scene open, before the bridge or daemon was started](assets/task-manager-omniverse-dec9.png)
 
-Windows Update Settings, photographed at about **1:41 a.m.**, showed a restart pending for **2026-12 .NET Framework Security Update (KB5137282)** and an install error `0x8024a217` for **Windows 11, version 25H2**. Update History showed a **failed Windows 11, version 25H2** installation on Dec 8 with error `0xc190020e`; it also listed the **2026-10 .NET Framework Security Update (KB5127690)** as successfully installed Dec 7. These entries describe update status only. They do not establish which update caused the 7:29 a.m. restart, whether the pending .NET restart is the same event, or why 25H2 failed.
+Windows Update Settings, photographed at about **1:41 a.m.**, showed a restart pending for **2026-12 .NET Framework Security Update (KB5137282)** and an install error `0x8024a217` for **Windows 11, version 25H2**. Update History at that point showed a failed 25H2 installation on Dec 8 with error `0xc190020e`; it also listed the **2026-10 .NET Framework Security Update (KB5127690)** as successfully installed Dec 7.
 
 ![Windows Update status showing pending restart and the 25H2 install error](assets/windows-update-status-dec9.png)
 
 ![Windows Update History showing the failed 25H2 attempt and installed quality updates](assets/windows-update-history-dec9.png)
+
+A later Update History screenshot shows **Windows 11, version 25H2 failed on both Dec 8 and Dec 9**, with error `0xc190020e` on each attempt. It also shows **KB5137282 successfully installed on Dec 9**, resolving the earlier pending-restart status. In the accompanying Windows 11 Setup screen, the 25H2 upgrade says it needs **4.31 GB freed on C:** before continuing. Microsoft maps `0xc190020e` to `MOSETUP_E_INSTALLDISKSPACE_BLOCK`: the system lacks the disk space required to install the upgrade ([Microsoft error-code reference](https://learn.microsoft.com/en-us/troubleshoot/windows-client/setup-upgrade-and-drivers/windows-10-upgrade-resolution-procedures)).
+
+This is strong evidence that the Dec 8 restart was associated with the 25H2 feature-update attempt, which then failed for insufficient C: space. The timing and failure match, and Windows Update initiated the restart. However, event 1074 does not identify the specific package, and Update History provides only the calendar date, so the exact relationship is not proven. The earlier pending .NET restart was later completed; it should not be presented as the likely cause of the 25H2 failure.
+
+![Update History showing Windows 11 25H2 failed on Dec 8 and Dec 9, and KB5137282 installed Dec 9](assets/windows-update-history-dec9-followup.png)
+
+![Windows 11 Setup asking for 4.31 GB to be freed on C: before the feature update](assets/windows-25h2-space-requirement.png)
