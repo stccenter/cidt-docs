@@ -117,7 +117,11 @@ T06's archived rule allows the count to differ from the live snapshot by up to t
 
 **T06 passed its archived scoring rule.** On Dec 10, 2026, the SQL snapshots before and after the call each counted **3** critical alerts. `get_active_alerts` returned three critical records, and Qwen 3.5 4B answered **3**, within the archived ±2 tolerance. It made one tool call and finished in 10.05 seconds (0.073 seconds in the tool). The answer also called each alert “severity level 1.0”; the tool response labels severity as `critical` and separately has `value: 1.0`, so that numeric severity phrasing is an unsupported conflation. The task asks for a count, and the scored count is correct. Its transcript is on the workstation under `.local-benchmark-runs/`, separate from the archived results.
 
-**Recommended next task: T07, identify an alert and its severity for one IP.** It exercises the read-only `query_alert_history` tool and compares the alert name and severity with the task's archived rule, without using the scene bridge. The isolated runner now permits T03, T06 and T07, exposing only the matching read-only tool. After pulling the runtime update, run:
+**T07's first attempt did not pass.** The SQL snapshots before and after each returned `HostFilesystemDeviceError` at `critical` severity for `10.192.20.128`, as expected. The model called `query_alert_history` twice and received the matching alert records, but the result included device endpoints such as `10.192.20.131:/mnt/data` and omitted the queried host IP. The model mistook those NFS device endpoints for the monitored node addresses and answered with a general fleet summary instead of the requested alert name and severity.
+
+The transcript also exposed a runner enforcement flaw: although only `query_alert_history` was advertised, the model called `get_fleet_health` and the harness executed it. That call was read-only, but hiding other tools from the prompt alone did not enforce the task allowlist. The runtime now rejects unlisted tool calls before MCP execution, and `query_alert_history` includes the filtered host IP in its output. The T07 attempt above predates these fixes and remains a fail against its archived pass rule.
+
+After pulling the runtime update, rerun T07:
 
 ```powershell
 cd D:\DCDT\cidt
@@ -126,6 +130,6 @@ $env:CIDT_LLM_URL = "http://localhost:11434/v1/chat/completions"
 python testing_files/run_agent_eval.py --model qwen3.5:4b --task-id T07
 ```
 
-T07's archived rule expects `HostFilesystemDeviceError` and severity `critical`; the history query records the answer's before/after reference. Keep it as a separate run so any difference between current alert history and the archived expectation is easy to diagnose.
+The archived rule expects `HostFilesystemDeviceError` and severity `critical`. The refreshed run will have before/after SQL snapshots, and the isolated mode should print that `query_alert_history` is both exposed and enforced. This remains one task only and does not need the scene bridge.
 
 **A future CIDT assistant is a proposal.** Earlier references to an “STC agent” meant a possible assistant operated by the center using CIDT's existing MCP tools. There is no separate product with that name. An “environment” would supply tasks, observations, permitted actions, reset behavior and scoring around those tools. Reuse the existing runner and restoration checks where they fit before deciding whether another harness is needed.
