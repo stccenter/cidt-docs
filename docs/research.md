@@ -104,6 +104,15 @@ python testing_files/run_agent_eval.py --model qwen3.5:4b --task-id T03
 
 The script checks that the database history contains at least 100 hosts, launches the MCP server with the same Python interpreter, exposes only the T03 read-only tool, captures the database reference immediately before and after the model response, and stores the run in a new timestamped folder. It accepts the local PostgreSQL database when the live-history check passes; the host does not have to be remote. The archived `results/` files are not modified.
 
-**Recommended next task: T06, count current critical alerts.** It exercises `get_active_alerts` and checks the answer against a fresh SQL snapshot, without involving the Omniverse bridge or any scene-changing tool. The isolated runner currently permits T03 only, so its read-only allowlist must be extended for T06 before running it. T06's archived rule allows the count to differ from the live snapshot by up to two because alerts can change over time.
+**Recommended next task: T06, count current critical alerts.** It exercises `get_active_alerts` and checks the answer against a fresh SQL snapshot, without involving the Omniverse bridge or any scene-changing tool. The isolated runner now permits T03 and T06, exposing only the matching read-only tool for each task. Run it after pulling the runtime update:
+
+```powershell
+cd D:\DCDT\cidt
+git pull --ff-only
+$env:CIDT_LLM_URL = "http://localhost:11434/v1/chat/completions"
+python testing_files/run_agent_eval.py --model qwen3.5:4b --task-id T06
+```
+
+T06's archived rule allows the count to differ from the live snapshot by up to two because alerts can change over time. For now, run one task at a time: this makes any unexpected alert count or tool choice easier to inspect before expanding the batch. Each run gets its own timestamped output folder.
 
 **A future CIDT assistant is a proposal.** Earlier references to an “STC agent” meant a possible assistant operated by the center using CIDT's existing MCP tools. There is no separate product with that name. An “environment” would supply tasks, observations, permitted actions, reset behavior and scoring around those tools. Reuse the existing runner and restoration checks where they fit before deciding whether another harness is needed.
