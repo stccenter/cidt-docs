@@ -117,6 +117,15 @@ T06's archived rule allows the count to differ from the live snapshot by up to t
 
 **T06 passed its archived scoring rule.** On Dec 10, 2026, the SQL snapshots before and after the call each counted **3** critical alerts. `get_active_alerts` returned three critical records, and Qwen 3.5 4B answered **3**, within the archived ±2 tolerance. It made one tool call and finished in 10.05 seconds (0.073 seconds in the tool). The answer also called each alert “severity level 1.0”; the tool response labels severity as `critical` and separately has `value: 1.0`, so that numeric severity phrasing is an unsupported conflation. The task asks for a count, and the scored count is correct. Its transcript is on the workstation under `.local-benchmark-runs/`, separate from the archived results.
 
-**Recommended next task: T07, identify an alert and its severity for one IP.** It would exercise the read-only `query_alert_history` tool and compare the alert name and severity with the task's archived rule, still without the scene bridge. The isolated runner does not yet allow T07; add only `query_alert_history` to its allowlist before running it. Keep this as a separate run so any difference between current alert history and the archived expectation is easy to diagnose.
+**Recommended next task: T07, identify an alert and its severity for one IP.** It exercises the read-only `query_alert_history` tool and compares the alert name and severity with the task's archived rule, without using the scene bridge. The isolated runner now permits T03, T06 and T07, exposing only the matching read-only tool. After pulling the runtime update, run:
+
+```powershell
+cd D:\DCDT\cidt
+git pull --ff-only
+$env:CIDT_LLM_URL = "http://localhost:11434/v1/chat/completions"
+python testing_files/run_agent_eval.py --model qwen3.5:4b --task-id T07
+```
+
+T07's archived rule expects `HostFilesystemDeviceError` and severity `critical`; the history query records the answer's before/after reference. Keep it as a separate run so any difference between current alert history and the archived expectation is easy to diagnose.
 
 **A future CIDT assistant is a proposal.** Earlier references to an “STC agent” meant a possible assistant operated by the center using CIDT's existing MCP tools. There is no separate product with that name. An “environment” would supply tasks, observations, permitted actions, reset behavior and scoring around those tools. Reuse the existing runner and restoration checks where they fit before deciding whether another harness is needed.
