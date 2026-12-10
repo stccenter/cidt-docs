@@ -62,7 +62,7 @@ During the operator-reported Omniverse and HTTP-bridge session, Task Manager scr
 
 This establishes basic local inference and shows the small model was GPU-resident at that checkpoint. The 4B model is smaller than Victor's archived models and is only a compatibility smoke check, not a rerun of his 20-task evaluation. The response included a visible “Thinking Process” block, so reasoning behavior also differs from the archived reasoning-off configuration.
 
-The runtime evaluation runner now starts its MCP subprocess with the same Python interpreter that runs the harness, which supports Windows virtual environments. It accepts `CIDT_LLM_URL` for an OpenAI-compatible local endpoint and retains `LMSTUDIO_URL` compatibility. The full runner still processes all 20 tasks for `--model` and writes under the archived results directory.
+The runtime evaluation runner starts its MCP subprocess with the same Python interpreter that runs the harness, which supports Windows virtual environments. It accepts `CIDT_LLM_URL` for an OpenAI-compatible local endpoint and retains `LMSTUDIO_URL` compatibility. Its normal `--model` mode processes all 20 tasks and writes under the archived results directory; use the isolated mode below for the first shakedown.
 
 The private runtime repo now includes `testing_files/ollama_mcp_smoke.py` for one isolated check. It exposes only the read-only `get_fleet_health` tool, enforces read-only PostgreSQL sessions for its MCP child, checks that the database history covers at least 100 nodes, and does not append benchmark records. It has not yet been run on the workstation. After pulling it, run from `D:\DCDT\cidt`:
 
@@ -93,6 +93,15 @@ A benchmark harness is the code that sends a fixed set of tasks to a model, exec
 
 **The MCP path passed a smoke check; benchmark reproduction has not started.** The original model manifest specifies LM Studio on an Apple M3 with 24 GB unified memory, model/quantization choices, a 32,768-token context and reasoning settings. Ollama Qwen 3.5 4B completed one read-only fleet-health tool call on Zifu's workstation. No original benchmark task, 20-task rerun or independent regrading has been completed. Current hardware, model quantization and live data differ from the original experiment, so a run today would be a dated reproduction attempt with recorded differences, not an exact recreation of the original inputs or timings.
 
-**Next, reproduce one archived task safely.** The MCP smoke path is verified, but the evaluation runner still processes all 20 tasks and writes under the archived results directory. Add or use a one-task run path with separate outputs, compare the result with that task's archived reference, and then decide whether to run the full set.
+**The next step is a one-task read-only shakedown, not a full reproduction yet.** The runtime now supports archived task T03 (current CPU on `10.192.20.117`) with only the read-only `get_node_live_telemetry` tool exposed. This keeps the first run small and prevents the model from being offered scene-changing tools. It writes a timestamped transcript and CSV files under `.local-benchmark-runs/`, which is git-ignored and separate from Victor's archived results. This test uses today's live database state and Qwen 3.5 4B at its current 4,096-token context; it is a setup check, not a like-for-like reproduction of Victor's model, context, data snapshot, or 20-task results. The Omniverse bridge is not needed for T03.
+
+After pulling the runtime update on Zifu's workstation, from `D:\DCDT\cidt` run:
+
+```powershell
+$env:CIDT_LLM_URL = "http://localhost:11434/v1/chat/completions"
+python testing_files/run_agent_eval.py --model qwen3.5:4b --task-id T03
+```
+
+The script checks that the database history contains at least 100 hosts, launches the MCP server with the same Python interpreter, exposes only the T03 read-only tool, captures the database reference immediately before and after the model response, and stores the run in a new timestamped folder. It accepts the local PostgreSQL database when the live-history check passes; the host does not have to be remote. The archived `results/` files are not modified. Review the reported `T03` status and the JSON transcript before deciding whether to expand the reproduction.
 
 **A future CIDT assistant is a proposal.** Earlier references to an “STC agent” meant a possible assistant operated by the center using CIDT's existing MCP tools. There is no separate product with that name. An “environment” would supply tasks, observations, permitted actions, reset behavior and scoring around those tools. Reuse the existing runner and restoration checks where they fit before deciding whether another harness is needed.
