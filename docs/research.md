@@ -52,6 +52,18 @@ PASS resolve_node
 
 This verifies the actual MCP stdio server and three database tools on the workstation. No model or scene mutation was involved.
 
+### Ollama local inference check (December 10)
+
+Yahya installed Ollama **0.40.21** on D: (`D:\Ollama`) and confirmed its model store at `D:\OllamaModels`. The **Qwen 3.5 4B** model downloaded there successfully. A short prompt returned the requested exact phrase. `ollama ps` then showed the 3.1 GB model loaded **100% on the GPU** with a **4,096-token context**.
+
+During the operator-reported Omniverse and HTTP-bridge session, Task Manager screenshots around inference showed 22.5–23.6 GB of 63.9 GB RAM in use and 40.3–41.4 GB available. The GPU view showed 6.8 of 8.0 GB dedicated memory in use, plus 1.8 GB shared. These are brief snapshots, not a controlled before/after comparison or a sustained-load test. The screenshots show Task Manager rather than Omniverse itself.
+
+![Task Manager GPU and memory usage during the Qwen 3.5 4B inference check](assets/ollama-qwen35-4b-gpu-dec10.png)
+
+This establishes basic local inference and shows the small model was GPU-resident at that checkpoint. It does **not** establish that the model can select or execute CIDT MCP tools; the exact-prompt test did not call MCP. The 4B model is also smaller than Victor's archived models and is only a compatibility smoke check, not a rerun of his 20-task evaluation. The response included a visible “Thinking Process” block, so reasoning behavior also differs from the archived reasoning-off configuration.
+
+The runtime evaluation runner now starts its MCP subprocess with the same Python interpreter that runs the harness, which supports Windows virtual environments. It accepts `CIDT_LLM_URL` for an OpenAI-compatible local endpoint and retains `LMSTUDIO_URL` compatibility. An Ollama-to-MCP task has not yet been run. The runner currently processes all 20 tasks for `--model` and writes under the archived results directory, so isolate a one-task smoke run before using it with the live workstation.
+
 ## What the existing benchmark contains
 
 A benchmark harness is the code that sends a fixed set of tasks to a model, executes its tool calls, records the answers and compares them with reference results. CIDT already has two:
@@ -63,8 +75,8 @@ A benchmark harness is the code that sends a fixed set of tasks to a model, exec
 
 **The poster totals match the archive.** On December 8 we counted 80 recorded attempts: Gemma 4 12B and Devstral Small 2 each passed 17 of 20, gpt-oss-20b passed 16, and Qwen3.5 9B passed 15. These are existing results, not a new model run. The abstract's latency, database-fidelity and forecasting claims require their corresponding timing, fidelity and backtest evidence; the task success table alone does not reproduce them.
 
-**We can prepare a rerun.** The original model manifest specifies LM Studio on an Apple M3 with 24 GB unified memory, model/quantization choices, a 32,768-token context and reasoning settings. The recovered tools now pass selected database and reversible scene checks. We have not yet configured and tested a replacement model host, rerun all 20 tasks or independently regraded the historical transcripts. Current tools and live data differ from the original experiment, so a run today would be a dated replication with recorded differences, not an exact recreation of the original inputs or timings.
+**The replacement host is installed, but benchmark reproduction has not started.** The original model manifest specifies LM Studio on an Apple M3 with 24 GB unified memory, model/quantization choices, a 32,768-token context and reasoning settings. Ollama has passed only a short Qwen 3.5 4B inference check so far. No MCP tool call, 20-task rerun or independent regrading has been completed. Current hardware, model quantization and live data differ from the original experiment, so a run today would be a dated reproduction attempt with recorded differences, not an exact recreation of the original inputs or timings.
 
-**Start with one model and one read-only task.** Review the archived prompt, reference recipe and grader, then configure an STC-controlled model client and save new outputs separately from `results/`. Confirm one complete question → model → MCP → database → answer trace before repeating the full evaluation. Select the model host with the team. No new model run was performed during this review.
+**Next, verify one read-only task end to end.** Add a one-task invocation or a separate smoke script with outputs isolated from the archived results. Then point it at Ollama's local OpenAI-compatible endpoint and confirm the tool call and answer against the task reference. Only after that should the full 20-task evaluation be considered.
 
 **A future CIDT assistant is a proposal.** Earlier references to an “STC agent” meant a possible assistant operated by the center using CIDT's existing MCP tools. There is no separate product with that name. An “environment” would supply tasks, observations, permitted actions, reset behavior and scoring around those tools. Reuse the existing runner and restoration checks where they fit before deciding whether another harness is needed.
