@@ -285,3 +285,13 @@ Get-ChildItem "$env:LOCALAPPDATA\Temp" -Force -File -Recurse -ErrorAction Silent
 
 Get-PSDrive C
 ```
+
+## December 10: Windows 11 25H2 installed
+
+Yahya reports that he restarted the workstation after freeing space. Windows Update now says **“You're up to date”**; Update History lists **Windows 11, version 25H2 — Successfully installed on 12/10/2026**. The screenshot also shows the previously pending **KB5137282** successfully installed on Dec 9. This confirms the feature-update installation completed. The screenshots do not establish the precise restart time or Windows build number.
+
+![Windows Update reports that the PC is up to date on Dec 10](assets/windows-update-up-to-date-dec10.png)
+
+![Update History confirms Windows 11 version 25H2 installed on Dec 10](assets/windows-25h2-installed-dec10.png)
+
+The post-update CIDT services and scene have not yet been checked. Database availability, the Omniverse bridge, the status daemon, and live scene freshness require separate verification after Windows is back up.

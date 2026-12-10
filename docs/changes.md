@@ -1,6 +1,13 @@
 # Change log
 Operational findings from the CIDT infrastructure. These dated observations are not a live system feed.
 
+## December 10, 2026
+
+Yahya reports restarting the workstation after clearing C: space. Windows Update now says “You're up to date,” and Update History confirms Windows 11 version 25H2 successfully installed on Dec 10. The post-update database, Omniverse bridge, daemon and live scene have not yet been verified. See the [workstation timeline](workstation.md#december-10-windows-11-25h2-installed).
+
+- **25H2 installation completed.** Update History shows success dated 12/10/2026; Windows Update shows “You're up to date.” The screenshots do not provide the exact restart time or Windows build number.
+- **CIDT recovery is a separate check.** The update screenshots confirm Windows installation only, not database availability, bridge/daemon status or fresh values in the scene.
+
 ## December 9, 2026
 
 After a PowerShell cleanup of 285 files older than two days in the Omniverse profile's Temp folder (10.7 GB measured), `Get-PSDrive C` showed 26.23 GB free. Windows 11 setup then reported “Requirements Complete! Press Next”; after Next, it displayed “Almost ready” while checking prerequisites. The update is not yet confirmed installed. See the [workstation notes](workstation.md#dec-9-c-space-reclaimed-25h2-setup-preflight).
