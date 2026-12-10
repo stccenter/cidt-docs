@@ -6,7 +6,7 @@ Operational findings from the CIDT infrastructure. These dated observations are 
 Yahya reports restarting the workstation after clearing C: space. Windows Update now says “You're up to date,” and Update History confirms Windows 11 version 25H2 successfully installed on Dec 10. The post-update database, Omniverse bridge, daemon and live scene have not yet been verified. See the [workstation timeline](workstation.md#december-10-windows-11-25h2-installed).
 
 - **25H2 installation completed.** Update History shows success dated 12/10/2026; Windows Update shows “You're up to date.” The screenshots do not provide the exact restart time or Windows build number.
-- **CIDT recovery is a separate check.** The update screenshots confirm Windows installation only, not database availability, bridge/daemon status or fresh values in the scene.
+- **CIDT recovered after the update.** PostgreSQL was running and both database feeds had fresh rows at about 2:50 p.m. EST. At about 3:42 p.m., the bridge listened on `100.69.92.1:8811`; a one-time daemon run updated 106 nodes (123 changed, 89 unchanged, 0 stale/unknown). Omniverse showed RECENT DATA, 0 stale/unknown, 0 unmatched, last update 14 seconds earlier. This verifies one live checkpoint, not uninterrupted or long-term operation. The About Windows dialog confirmed Windows 11 Education 25H2 build 26200.10248, resolving the inconsistent `Get-ComputerInfo` product/version label. See the [workstation timeline](workstation.md#december-10-windows-11-25h2-installed).
 
 ## December 9, 2026
 

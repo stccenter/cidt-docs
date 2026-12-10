@@ -294,4 +294,20 @@ Yahya reports that he restarted the workstation after freeing space. Windows Upd
 
 ![Update History confirms Windows 11 version 25H2 installed on Dec 10](assets/windows-25h2-installed-dec10.png)
 
-The post-update CIDT services and scene have not yet been checked. Database availability, the Omniverse bridge, the status daemon, and live scene freshness require separate verification after Windows is back up.
+At the time the update installation was first confirmed, post-update CIDT services and scene status had not yet been checked. The later follow-up below verified a live checkpoint.
+
+### Dec 10: live scene updates verified
+
+After the update, PowerShell showed `postgresql-x64-18` running. The latest metrics and alert rows returned by PostgreSQL were `2026-12-10 19:50:02.008099` UTC and `2026-12-10 19:50:01.879068` UTC (about 2:50 p.m. EST). `Get-ComputerInfo` labeled the system “Windows 10 Education” with version `2009`, but the subsequent About Windows dialog confirmed **Windows 11 Education, version 25H2, OS build 26200.10248**. The GUI confirmation resolves the conflicting product/version label; build 26200.10248 is the observed build.
+
+At about **3:42 p.m. local time**, the Omniverse Script Editor showed the bridge listening on `100.69.92.1:8811`. A one-time daemon run returned:
+
+```text
+[15:42:40] 106 nodes (0 stale/unknown) -> changed 123, cleared 0, unchanged 89
+```
+
+The scene's CIDT status panel showed **RECENT DATA**, **0 nodes stale/unknown**, **0 unmatched**, and a last update 14 seconds earlier. Together these checks verify that, at this checkpoint, PostgreSQL was running, the bridge accepted the daemon update, and the scene reader displayed fresh mapped state. This is a post-update recovery checkpoint, not proof of uninterrupted operation or a long-term trend.
+
+![Omniverse bridge listening and the CIDT panel showing recent data after the Windows update](assets/post-update-scene-live-dec10.png)
+
+![One-time daemon refresh after the Windows update](assets/post-update-daemon-run-dec10.png)
