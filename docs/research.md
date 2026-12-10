@@ -62,7 +62,15 @@ During the operator-reported Omniverse and HTTP-bridge session, Task Manager scr
 
 This establishes basic local inference and shows the small model was GPU-resident at that checkpoint. It does **not** establish that the model can select or execute CIDT MCP tools; the exact-prompt test did not call MCP. The 4B model is also smaller than Victor's archived models and is only a compatibility smoke check, not a rerun of his 20-task evaluation. The response included a visible “Thinking Process” block, so reasoning behavior also differs from the archived reasoning-off configuration.
 
-The runtime evaluation runner now starts its MCP subprocess with the same Python interpreter that runs the harness, which supports Windows virtual environments. It accepts `CIDT_LLM_URL` for an OpenAI-compatible local endpoint and retains `LMSTUDIO_URL` compatibility. An Ollama-to-MCP task has not yet been run. The runner currently processes all 20 tasks for `--model` and writes under the archived results directory, so isolate a one-task smoke run before using it with the live workstation.
+The runtime evaluation runner now starts its MCP subprocess with the same Python interpreter that runs the harness, which supports Windows virtual environments. It accepts `CIDT_LLM_URL` for an OpenAI-compatible local endpoint and retains `LMSTUDIO_URL` compatibility. The full runner still processes all 20 tasks for `--model` and writes under the archived results directory.
+
+The private runtime repo now includes `testing_files/ollama_mcp_smoke.py` for one isolated check. It exposes only the read-only `get_fleet_health` tool, enforces read-only PostgreSQL sessions for its MCP child, checks that the database history covers at least 100 nodes, and does not append benchmark records. It has not yet been run on the workstation. After pulling it, run from `D:\DCDT\cidt`:
+
+```powershell
+python testing_files/ollama_mcp_smoke.py
+```
+
+This will verify the Ollama tool call and its answer against live PostgreSQL; it does not contact the Omniverse bridge or edit the scene.
 
 ## What the existing benchmark contains
 
@@ -77,6 +85,6 @@ A benchmark harness is the code that sends a fixed set of tasks to a model, exec
 
 **The replacement host is installed, but benchmark reproduction has not started.** The original model manifest specifies LM Studio on an Apple M3 with 24 GB unified memory, model/quantization choices, a 32,768-token context and reasoning settings. Ollama has passed only a short Qwen 3.5 4B inference check so far. No MCP tool call, 20-task rerun or independent regrading has been completed. Current hardware, model quantization and live data differ from the original experiment, so a run today would be a dated reproduction attempt with recorded differences, not an exact recreation of the original inputs or timings.
 
-**Next, verify one read-only task end to end.** Add a one-task invocation or a separate smoke script with outputs isolated from the archived results. Then point it at Ollama's local OpenAI-compatible endpoint and confirm the tool call and answer against the task reference. Only after that should the full 20-task evaluation be considered.
+**Next, verify one read-only task end to end.** Run the dedicated Ollama smoke script and confirm its tool call and answer against live PostgreSQL. Only after that should a separate one-task benchmark-runner mode and the full 20-task evaluation be considered.
 
 **A future CIDT assistant is a proposal.** Earlier references to an “STC agent” meant a possible assistant operated by the center using CIDT's existing MCP tools. There is no separate product with that name. An “environment” would supply tasks, observations, permitted actions, reset behavior and scoring around those tools. Reuse the existing runner and restoration checks where they fit before deciding whether another harness is needed.

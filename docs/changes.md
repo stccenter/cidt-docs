@@ -7,6 +7,7 @@ Yahya reports restarting the workstation after clearing C: space. Windows Update
 
 - **25H2 installation and CIDT recovery were confirmed.** Update History shows success dated 12/10/2026; the About Windows dialog confirms Windows 11 Education build 26200.10248. PostgreSQL had fresh rows, the bridge listened on `100.69.92.1:8811`, a one-time daemon run updated 106 nodes, and Omniverse showed RECENT DATA with 0 stale/unknown and 0 unmatched. This is one recovery checkpoint, not proof of uninterrupted service. See the [workstation timeline](workstation.md#december-10-windows-11-25h2-installed).
 - **Ollama basic inference passed on the workstation.** Ollama 0.40.21 and Qwen 3.5 4B were installed on D:. The exact-prompt response succeeded; `ollama ps` reported 100% GPU placement at 4,096 context. Task Manager showed 6.8/8.0 GB dedicated GPU memory and over 40 GB available RAM in the supplied inference snapshots. This does not verify MCP tool calling or reproduce Victor's archived benchmark. See [research and benchmark status](research.md#ollama-local-inference-check-december-10).
+- **A read-only Ollama-to-MCP smoke script is prepared.** It exposes only `get_fleet_health`, enforces read-only PostgreSQL sessions in its MCP subprocess and writes no benchmark records. It has not yet been run on the workstation; the full archived runner is not being used for this check.
 
 ## December 9, 2026
 
