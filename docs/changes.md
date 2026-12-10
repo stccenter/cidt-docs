@@ -3,11 +3,14 @@ Operational findings from the CIDT infrastructure. These dated observations are 
 
 ## December 9, 2026
 
+After a PowerShell cleanup of 285 files older than two days in the Omniverse profile's Temp folder (10.7 GB measured), `Get-PSDrive C` showed 26.23 GB free. Windows 11 setup then reported “Requirements Complete! Press Next”; after Next, it displayed “Almost ready” while checking prerequisites. The update is not yet confirmed installed. See the [workstation notes](workstation.md#dec-9-c-space-reclaimed-25h2-setup-preflight).
+
 With Omniverse and the scene open, Task Manager showed 1,018 MB of non-paged pool; no bridge or status-daemon command had been run. New Windows Update evidence makes the Dec 8 restart likely part of a failed Windows 11 25H2 attempt: Setup requested 4.31 GB more space on C:, and Update History shows 25H2 failures on Dec 8 and Dec 9. Event 1074 still does not name the package, so this connection is strongly supported but not proven. See the [workstation notes](workstation.md#december-9-memory-and-update-check).
 
 - **Memory remains far below the earlier spike.** At about 1:42 a.m. Eastern, Task Manager showed 27.9 / 63.9 GB in use (44%) and 1,018 MB non-paged pool with the scene open. This is one sample, not a trend or proof of the leak's cause.
 - **25H2 likely explains the Dec 8 update restart.** Update History records 25H2 failures on Dec 8 and Dec 9, both with `0xc190020e`; Setup says C: needs 4.31 GB freed. Microsoft defines that code as an install disk-space block. This fits the 7:29 a.m. Windows Update restart, though event 1074 does not name the package. The Dec 2026 .NET Framework Security Update (KB5137282), which was pending restart in the earlier screenshot, is listed as successfully installed on Dec 9.
 - **The scene was open without live telemetry.** Yahya had not started the bridge or status daemon, so this checkpoint does not show whether the scene was receiving database updates.
+- **C: space was reclaimed for the feature update.** The user removed 285 Temp files older than two days (10.7 GB measured); free space then measured 26.23 GB. Setup passed its space check and entered “Almost ready,” but installation completion and post-update scene recovery remain unverified.
 - **Research references are saved.** [Benchmark resources](research-resources.md) collects observability and SRE-agent benchmarks to revisit.
 
 ## December 8, 2026

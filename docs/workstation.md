@@ -264,3 +264,24 @@ This is strong evidence that the Dec 8 restart was associated with the 25H2 feat
 ![Update History showing Windows 11 25H2 failed on Dec 8 and Dec 9, and KB5137282 installed Dec 9](assets/windows-update-history-dec9-followup.png)
 
 ![Windows 11 Setup asking for 4.31 GB to be freed on C: before the feature update](assets/windows-25h2-space-requirement.png)
+
+### Dec 9: C: space reclaimed; 25H2 setup preflight
+
+The feature-update setup initially required 4.31 GB free on C:. After removing Recycle Bin contents and reviewing Disk Cleanup, the user inspected the Omniverse profile's temporary directory. A read-only scan found 285 files older than two days, totaling 10.7 GB. The user deleted those files with PowerShell; files Windows could not remove were skipped. `Get-PSDrive C` then reported **26.23 GB free**. This confirms reclaimed space, not that every deleted item was disposable application cache or that the update succeeded.
+
+Setup then displayed **“Requirements Complete! Press Next”**. After Next was selected, it showed **“Almost ready”**, saying it needed to do a few more things and would provide instructions when finished. This is a setup preflight checkpoint only; the feature update had not yet been confirmed as installed or restarted into. Keep the PC powered and wait for the next setup prompt. No Omniverse/bridge/daemon recovery check has been reported after this update flow.
+
+The measured preview and cleanup commands were:
+
+```powershell
+$cutoff = (Get-Date).AddDays(-2)
+Get-ChildItem "$env:LOCALAPPDATA\Temp" -Force -File -Recurse -ErrorAction SilentlyContinue |
+  Where-Object LastWriteTime -lt $cutoff |
+  Measure-Object Length -Sum
+
+Get-ChildItem "$env:LOCALAPPDATA\Temp" -Force -File -Recurse -ErrorAction SilentlyContinue |
+  Where-Object LastWriteTime -lt $cutoff |
+  Remove-Item -Force -ErrorAction SilentlyContinue
+
+Get-PSDrive C
+```
