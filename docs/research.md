@@ -60,7 +60,7 @@ During the operator-reported Omniverse and HTTP-bridge session, Task Manager scr
 
 ![Task Manager GPU and memory usage during the Qwen 3.5 4B inference check](assets/ollama-qwen35-4b-gpu-dec10.png)
 
-This establishes basic local inference and shows the small model was GPU-resident at that checkpoint. It does **not** establish that the model can select or execute CIDT MCP tools; the exact-prompt test did not call MCP. The 4B model is also smaller than Victor's archived models and is only a compatibility smoke check, not a rerun of his 20-task evaluation. The response included a visible “Thinking Process” block, so reasoning behavior also differs from the archived reasoning-off configuration.
+This establishes basic local inference and shows the small model was GPU-resident at that checkpoint. The 4B model is smaller than Victor's archived models and is only a compatibility smoke check, not a rerun of his 20-task evaluation. The response included a visible “Thinking Process” block, so reasoning behavior also differs from the archived reasoning-off configuration.
 
 The runtime evaluation runner now starts its MCP subprocess with the same Python interpreter that runs the harness, which supports Windows virtual environments. It accepts `CIDT_LLM_URL` for an OpenAI-compatible local endpoint and retains `LMSTUDIO_URL` compatibility. The full runner still processes all 20 tasks for `--model` and writes under the archived results directory.
 
@@ -70,7 +70,15 @@ The private runtime repo now includes `testing_files/ollama_mcp_smoke.py` for on
 python testing_files/ollama_mcp_smoke.py
 ```
 
-This will verify the Ollama tool call and its answer against live PostgreSQL; it does not contact the Omniverse bridge or edit the scene.
+This checks the Ollama tool call and answer against live PostgreSQL; it does not contact the Omniverse bridge or edit the scene.
+
+#### First Ollama-to-MCP call passed (December 10)
+
+Yahya ran the smoke script on Zifu's workstation. It listed **23 MCP tools**, Ollama selected the read-only `get_fleet_health` tool, MCP executed it against live PostgreSQL, and Ollama then produced an answer. The script does not persist the raw tool payload or benchmark records.
+
+The generated summary reported 176 nodes, 113 up, 63 down, 106 scene-mapped, 3 critical alerts and 43 warnings, with metrics and alerts about 2.4 minutes old at a reported `2026-12-10 21:55 UTC` update. Treat these figures as the model's summary of that call, not a separately audited database query. It described the top-ranked network metric (5.1%) as “elevated”; the output cited no threshold for that interpretation, so it is not an established alert or incident.
+
+This verifies one read-only model → MCP → PostgreSQL → model round trip. The bridge and scene were not involved. No original benchmark task, spatial action or full evaluation was run.
 
 ## What the existing benchmark contains
 
@@ -83,8 +91,8 @@ A benchmark harness is the code that sends a fixed set of tasks to a model, exec
 
 **The poster totals match the archive.** On December 8 we counted 80 recorded attempts: Gemma 4 12B and Devstral Small 2 each passed 17 of 20, gpt-oss-20b passed 16, and Qwen3.5 9B passed 15. These are existing results, not a new model run. The abstract's latency, database-fidelity and forecasting claims require their corresponding timing, fidelity and backtest evidence; the task success table alone does not reproduce them.
 
-**The replacement host is installed, but benchmark reproduction has not started.** The original model manifest specifies LM Studio on an Apple M3 with 24 GB unified memory, model/quantization choices, a 32,768-token context and reasoning settings. Ollama has passed only a short Qwen 3.5 4B inference check so far. No MCP tool call, 20-task rerun or independent regrading has been completed. Current hardware, model quantization and live data differ from the original experiment, so a run today would be a dated reproduction attempt with recorded differences, not an exact recreation of the original inputs or timings.
+**The MCP path passed a smoke check; benchmark reproduction has not started.** The original model manifest specifies LM Studio on an Apple M3 with 24 GB unified memory, model/quantization choices, a 32,768-token context and reasoning settings. Ollama Qwen 3.5 4B completed one read-only fleet-health tool call on Zifu's workstation. No original benchmark task, 20-task rerun or independent regrading has been completed. Current hardware, model quantization and live data differ from the original experiment, so a run today would be a dated reproduction attempt with recorded differences, not an exact recreation of the original inputs or timings.
 
-**Next, verify one read-only task end to end.** Run the dedicated Ollama smoke script and confirm its tool call and answer against live PostgreSQL. Only after that should a separate one-task benchmark-runner mode and the full 20-task evaluation be considered.
+**Next, reproduce one archived task safely.** The MCP smoke path is verified, but the evaluation runner still processes all 20 tasks and writes under the archived results directory. Add or use a one-task run path with separate outputs, compare the result with that task's archived reference, and then decide whether to run the full set.
 
 **A future CIDT assistant is a proposal.** Earlier references to an “STC agent” meant a possible assistant operated by the center using CIDT's existing MCP tools. There is no separate product with that name. An “environment” would supply tasks, observations, permitted actions, reset behavior and scoring around those tools. Reuse the existing runner and restoration checks where they fit before deciding whether another harness is needed.
