@@ -1,9 +1,9 @@
 # Change log
 Operational findings from the CIDT infrastructure. These dated observations are not a live system feed.
 
-## December 10–11, 2026
+## December 10, 2026
 
-Yahya reports restarting the workstation after clearing C: space. Windows Update and Update History confirm Windows 11 version 25H2 successfully installed on Dec 10. Later that day, PostgreSQL, both data feeds, the Omniverse bridge, one daemon refresh and the scene status panel were checked successfully. These are recovery checkpoints, not proof of uninterrupted service. See the [workstation timeline](workstation.md#december-10-windows-11-25h2-installed).
+After the Windows 11 25H2 installation, PostgreSQL, both data feeds, the Omniverse bridge and live scene status were checked successfully. Ollama inference and a read-only Ollama-to-MCP call also worked. Qwen passed isolated T03 and T06 checks with noted overstatements; the six-run T07 comparison found a recurring false-recency claim from Qwen and unreliable history-tool arguments from Llama. These are recovery and test checkpoints, not proof of uninterrupted service or reproduction of the full archived benchmark. See the [workstation timeline](workstation.md#december-10-windows-11-25h2-installed) and [benchmark review](research.md#t07-three-run-model-comparison-december-10-2026).
 
 - **25H2 installation and CIDT recovery were confirmed.** Update History shows success dated 12/10/2026; the About Windows dialog confirms Windows 11 Education build 26200.10248. PostgreSQL had fresh rows, the bridge listened on `100.69.92.1:8811`, a one-time daemon run updated 106 nodes, and Omniverse showed RECENT DATA with 0 stale/unknown and 0 unmatched. This is one recovery checkpoint, not proof of uninterrupted service. See the [workstation timeline](workstation.md#december-10-windows-11-25h2-installed).
 - **Ollama basic inference passed on the workstation.** Ollama 0.40.21 and Qwen 3.5 4B were installed on D:. The exact-prompt response succeeded; `ollama ps` reported 100% GPU placement at 4,096 context. Task Manager showed 6.8/8.0 GB dedicated GPU memory and over 40 GB available RAM in the supplied inference snapshots. This does not verify MCP tool calling or reproduce Victor's archived benchmark. See [research and benchmark status](research.md#ollama-local-inference-check-december-10).
@@ -12,7 +12,7 @@ Yahya reports restarting the workstation after clearing C: space. Windows Update
 
 ## December 9, 2026
 
-After a PowerShell cleanup of 285 files older than two days in the Omniverse profile's Temp folder (10.7 GB measured), `Get-PSDrive C` showed 26.23 GB free. Windows 11 setup then reported “Requirements Complete! Press Next”; after Next, it displayed “Almost ready” while checking prerequisites. The update is not yet confirmed installed. See the [workstation notes](workstation.md#dec-9-c-space-reclaimed-25h2-setup-preflight).
+The memory and Windows Update state were checked with Omniverse open but no live bridge or daemon. Windows 11 25H2 had failed twice for insufficient C: space; cleanup freed 10.7 GB and setup passed its space check, but installation was still pending. The day’s notes also record the low non-paged-pool reading and saved benchmark references. See the [workstation notes](workstation.md#dec-9-c-space-reclaimed-25h2-setup-preflight).
 
 With Omniverse and the scene open, Task Manager showed 1,018 MB of non-paged pool; no bridge or status-daemon command had been run. New Windows Update evidence makes the Dec 8 restart likely part of a failed Windows 11 25H2 attempt: Setup requested 4.31 GB more space on C:, and Update History shows 25H2 failures on Dec 8 and Dec 9. Event 1074 still does not name the package, so this connection is strongly supported but not proven. See the [workstation notes](workstation.md#december-9-memory-and-update-check).
 
@@ -24,7 +24,7 @@ With Omniverse and the scene open, Task Manager showed 1,018 MB of non-paged poo
 
 ## December 8, 2026
 
-Windows Update restarted Zifu's workstation at 7:29 a.m. Eastern. Omniverse and the open terminals were closed, but a later database audit found complete five-minute records for both feeds throughout Dec 8. Yahya logged in around 4:30 p.m.; live scene recovery after the restart remains unverified. The event does not identify which update triggered the restart. See the [workstation incident timeline](workstation.md).
+Windows Update restarted Zifu’s workstation and closed Omniverse, while an audit later found complete five-minute database records for both feeds across the day. The live scene’s recovery after reboot remained unverified. Separate work preserved the live asset and collector sources and passed the isolated scene acceptance checks. The event does not identify the exact update. See the [workstation incident timeline](workstation.md).
 
 - **Windows Update initiated a planned restart at 7:29 a.m.** Event 1074 names `MoUsoCoreWorker.exe`; Windows reported boot at 7:29:33. Yahya had closed the Remote Desktop tab earlier and later found the workstation at sign-in while already at Research Hall 255B for an unrelated reason. He logged in around 4:30 p.m. Closing the tab would normally disconnect the session; the event log identifies Windows Update as the restart initiator. It does not identify the update or explain its schedule.
 - **Both database feeds have complete five-minute coverage for Dec 8.** A Dec 9 audit found all 288 expected metrics batches, each with 176 rows for 176 hosts, and all 288 alert-batch markers with no missing or duplicate intervals and matching snapshot counts (13,248 alert rows total). The timestamps are UTC and cover midnight-to-midnight Eastern on Dec 8. This confirms stored five-minute coverage, including across the restart window; collector logs and PostgreSQL startup logs were not checked, so the exact service recovery time is unknown. Raw ten-second Prometheus scrapes are not archived by this check.
@@ -36,7 +36,7 @@ Windows Update restarted Zifu's workstation at 7:29 a.m. Eastern. Omniverse and 
 - **Collector source is preserved under STC.** Credential-free copies of both deployed scripts, original hashes and dependency versions are now in the private runtime repository. Live cron paths remain unchanged.
 
 ## December 7, 2026
-The workstation restart cleared the severe non-paged-pool buildup. Database collection resumed, remote access worked, and the Omniverse bridge accepted status updates. The Windows Update host remains a suspected source; the cause is unconfirmed. See the [workstation incident timeline](workstation.md).
+The restart relieved the non-paged-pool buildup; database feeds, remote access, bridge updates and scene freshness recovery were checked. Collection coverage and a backup were verified, the read-only MCP smoke test passed, and the alert collector’s empty-poll handling was tested. Three critical storage alerts remained. Windows Update is still only a suspected source of the earlier memory buildup. See the [workstation incident timeline](workstation.md).
 
 - **Empty alert polls now have a record.** The collector writes a batch timestamp and count atomically with its alert rows. Isolated PostgreSQL tests verified clearing, failure rollback and expiry. The updated workstation reader and local MCP smoke test subsequently passed. See [collection jobs](pipeline.md).
 - **MCP works without a model host for tool testing.** The actual stdio server exposed 23 tools; three read-only tools succeeded against live PostgreSQL through .22. Model reasoning and spatial calls were not tested. See [MCP deployment](research.md).
@@ -48,7 +48,7 @@ The workstation restart cleared the severe non-paged-pool buildup. Database coll
 - **Three critical storage alerts remain.** The evening audit found a read-only filesystem on 10.192.20.106 and critical disk space on 129.174.21.88 and 10.192.20.21. No remediation was attempted.
 
 ## December 6, 2026
-We found where most of the unexplained memory was going. We could not release it. The database kept collecting observations while we investigated.
+The memory investigation pointed toward retained thread objects in the Windows Update host, but did not prove the cause; attempted service stops did not release the memory. Database collection and the mapped-node reader were checked, while the app’s startup path and standalone simulation were distinguished from live telemetry. Remote-access recovery remained uncertain, the scheduled backup was readable, and C: was nearly full.
 
 - **The live reader can reach the database.** A daemon dry run returned 106 mapped nodes: 67 reachable and 39 unreachable. It selected 16 warnings and one critical severity; the critical node was reachable. It made no scene changes. See the [startup and dry-run findings](scene.md).
 - **Both tables had recent observations.** At 18:46:58 EST, the newest metrics and alert capture were about 1 minute 56 seconds old. That fits the five-minute collection schedule, but does not verify every row or field.
@@ -62,7 +62,7 @@ We found where most of the unexplained memory was going. We could not release it
 - **C: has little room left.** Windows reported about 4.40 GiB free on the system drive. The database volume F: had ample free space.
 
 ## December 5, 2026
-We traced the collection pipeline, tested a database restore, and checked what the 3D scene was actually connected to. Later, Omniverse froze and exposed a second memory problem.
+The review traced the five-minute collection pipeline and its historical gap, verified an isolated database restore and backup, and checked database storage, bridge reachability and the 106-node scene mapping. Omniverse later froze; closing it relieved some committed memory, but a large non-paged-pool buildup remained under investigation.
 
 - **The collectors run on .22.** Both Python jobs start from root's cron schedule on R002U10 every five minutes and write to PostgreSQL on Zifu's Windows desktop. Opening Omniverse does not start collection. See [collection jobs](pipeline.md) for scripts, logs and checks.
 - **A running schedule can still lose data.** The September database gap matched 5,349 consecutive failed collection runs. We added success timestamps after commit, two ETL freshness checks and a backup check. These detect failed jobs; they do not fill missing history.
@@ -73,13 +73,13 @@ We traced the collection pipeline, tested a database restore, and checked what t
 - **Closing Omniverse relieved only part of the pressure.** System commitment fell from 83.1 GB to 42.7 GB after Kit closed. RAMMap still showed 18.85 GiB in the non-paged pool. We saved a Kit process dump before closing it; the pool investigation continued on December 6.
 
 ## December 4, 2026
-We reduced alert noise and removed a remote-storage configuration that was no longer working.
+Alert rules were refined to separate dashboard warnings from critical email and reduce duplicate noise; rule evaluation passed, but inbox delivery still needed a direct test. VictoriaMetrics remote writing was failing and its local archive was empty, so the stale configuration was removed; no verified remote history was found.
 
 - **Warnings no longer all become email.** We separated dashboard warnings from critical email, reduced repeats and excluded duplicate root filesystem readings. Eleven rules passed evaluation before the three job checks were added. Inbox delivery still needs a direct test. See [alerts](alerts.md).
 - **VictoriaMetrics was not a verified archive.** The configured remote writer repeatedly failed to connect, and its local data directory was empty. We removed the stale configuration. We found no verified historical remote copy to rely on.
 
 ## December 3, 2026
-We confirmed the monitoring host, extended retention and recovered disk space. Yahya also brought the OpenStack controller back online.
+The team verified Prometheus on .22, extended its local retention and freed disk space by removing approved legacy datasets. Yahya restored the OpenStack controller, and the first recovery scrape was recorded; when the scene reflected that recovery was not verified.
 
 - **Prometheus runs on 10.192.20.22.** We verified R002U10 as the monitoring host and changed local retention from 15 days to one year. Existing history remained queryable. A longer retention setting does not recreate data already deleted.
 - **The controller's recovery was measurable.** Yahya brought `129.174.21.66` back online. The recorded boot and first successful scrape were about 42 seconds apart; later database checks located the first stored recovery row. We have no timestamped proof of when the scene displayed it. See the [controller recovery timeline](changes.md#december-3-2026).
