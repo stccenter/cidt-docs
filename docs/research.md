@@ -91,7 +91,7 @@ A benchmark harness is the code that sends a fixed set of tasks to a model, exec
 
 **The poster totals match the archive.** On December 8 we counted 80 recorded attempts: Gemma 4 12B and Devstral Small 2 each passed 17 of 20, gpt-oss-20b passed 16, and Qwen3.5 9B passed 15. These are existing results, not a new model run. The abstract's latency, database-fidelity and forecasting claims require their corresponding timing, fidelity and backtest evidence; the task success table alone does not reproduce them.
 
-**Two archived tasks have now passed; the full evaluation has not been rerun.** The original model manifest specifies LM Studio on an Apple M3 with 24 GB unified memory, model/quantization choices, a 32,768-token context and reasoning settings. Ollama Qwen 3.5 4B completed a read-only fleet-health tool smoke check and the T03 and T06 shakedowns below. No 20-task rerun or independent regrading has been completed. Current hardware, model quantization, context and live data differ from Victor's experiment, so these are dated setup checks, not an exact recreation of the original inputs or timings.
+**Two earlier archived task runs met their scoring rules; the full evaluation has not been rerun.** The original model manifest specifies LM Studio on an Apple M3 with 24 GB unified memory, model/quantization choices, a 32,768-token context and reasoning settings. Ollama Qwen 3.5 4B completed a read-only fleet-health tool smoke check and earlier T03 and T06 shakedowns. No 20-task rerun or independent regrading has been completed. Current hardware, model quantization, context and live data differ from Victor's experiment, so these are dated setup checks, not an exact recreation of the original inputs or timings. The later Dec 10 evening reruns below were reviewed from their saved transcripts; the runner's `ok` status means a response completed, not that the answer was automatically graded correct.
 
 **T03 passed its archived scoring rule.** On Dec 10, 2026, Qwen 3.5 4B made one call to `get_node_live_telemetry` and finished in 8.05 seconds (0.06 seconds in the MCP tool). The tool returned CPU usage **0.9058%** and `up=1`; the SQL reference snapshots before and after the call both returned the same values. The model answered **0.91%** and said the node was online. That falls within T03's archived ±0.5 percentage-point tolerance. The observation timestamp was `2026-12-10 23:00:01.547587` UTC, about four minutes before the run. This checks one archived task against live data; it does not reproduce Victor's model, context, original data snapshot or 20-task totals. The Omniverse bridge was not needed. The timestamped transcript and CSVs are on the workstation under `.local-benchmark-runs/`, git-ignored and separate from Victor's archived `results/`.
 
@@ -121,7 +121,7 @@ T06's archived rule allows the count to differ from the live snapshot by up to t
 
 The transcript also exposed a runner enforcement flaw: although only `query_alert_history` was advertised, the model called `get_fleet_health` and the harness executed it. That call was read-only, but hiding other tools from the prompt alone did not enforce the task allowlist. The runtime now rejects unlisted tool calls before MCP execution, and `query_alert_history` includes the filtered host IP in its output. The T07 attempt above predates these fixes and remains a fail against its archived pass rule.
 
-After pulling the runtime update, rerun T07:
+To rerun T07 after pulling the current runtime:
 
 ```powershell
 cd D:\DCDT\cidt
@@ -130,6 +130,16 @@ $env:CIDT_LLM_URL = "http://localhost:11434/v1/chat/completions"
 python testing_files/run_agent_eval.py --model qwen3.5:4b --task-id T07
 ```
 
-The archived rule expects `HostFilesystemDeviceError` and severity `critical`. The refreshed run will have before/after SQL snapshots, and the isolated mode should print that `query_alert_history` is both exposed and enforced. This remains one task only and does not need the scene bridge.
+The isolated mode exposes and enforces only `query_alert_history` for T07, captures before/after SQL snapshots, and does not need the scene bridge. The December 10 transcript review below records the latest result.
+
+### Live task transcript review (December 10, 2026, 7:14–7:17 p.m. EST)
+
+Yahya reran T03, T06 and T07 on Zifu's workstation with Ollama Qwen 3.5 4B. The run folders are timestamped `20261211T001441Z`, `20261211T001456Z` and `20261211T001741Z` (00:14–00:17 UTC on Dec 11). Each run completed in one allowed read-only MCP call. Its SQL snapshot before and after was unchanged. The runner reported `ok` for all three because each model returned a final answer; that label is not a semantic score.
+
+- **T03:** `get_node_live_telemetry` returned CPU **0.9086%**, `up=1`, and fresh telemetry about 4.8 minutes old for `10.192.20.117`. The model's requested CPU answer (**0.91%**) matches. Its added description of the node as “healthy” is too broad: the same result reports **85.15% disk use**, above CIDT's 80% warning threshold.
+- **T06:** `get_active_alerts` returned three critical alerts, and the model's count of **3** matches the before/after SQL snapshots. The answer incorrectly called `value: 1.0` a “severity level”; the records label severity as `critical` and contain `value` as a separate field.
+- **T07:** `query_alert_history` returned three `HostFilesystemDeviceError` records at `critical` severity for `10.192.20.128`, and the model identified those alert names and severity. Their recorded `last_seen` is **June 5, 2026**. The answer's claim that the newest sample was from within the previous 15 minutes is contradicted by that timestamp. The transcript also does not establish that the alerts were continuously firing between their first and last samples or that they are active now.
+
+These reruns confirm tool selection, execution and unchanged read-only snapshots. T03's core numeric answer and T06's count are correct with the noted overstatements; T07 contains a false recency claim. They do not constitute three fully correct benchmark answers, and the full archived evaluation has not been rerun. Their transcripts remain on Zifu under `.local-benchmark-runs/`, outside the archived `results/`.
 
 **A future CIDT assistant is a proposal.** Earlier references to an “STC agent” meant a possible assistant operated by the center using CIDT's existing MCP tools. There is no separate product with that name. An “environment” would supply tasks, observations, permitted actions, reset behavior and scoring around those tools. Reuse the existing runner and restoration checks where they fit before deciding whether another harness is needed.
