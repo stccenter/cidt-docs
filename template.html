@@ -41,7 +41,9 @@ function show(){
  const foot=(x,t)=>x?'<a href="#'+x.id+'"><small>'+t+'</small>'+x.title+'</a>':'<span></span>'
  main.classList.toggle('home',p.id==='overview');main.innerHTML='<div class="eyebrow">'+p.group+'</div>'+p.html+'<footer>'+foot(pages[i-1],'Previous')+foot(pages[i+1],'Next')+'</footer>'
  document.title=(p.id==='overview'?'Docs':p.title)+' · CIDT'
- $('aside').innerHTML='<b>On this page</b>'+Array.from(main.querySelectorAll('h2'),h=>{h.id=h.textContent.toLowerCase().replace(/[^a-z0-9]+/g,'-');return '<a href="#'+p.id+'/'+h.id+'">'+h.textContent+'</a>'}).join('')
+ const slugs=new Map(),slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')
+ for(const h of main.querySelectorAll('h2,h3,h4,h5,h6')){const base=slug(h.textContent),n=slugs.get(base)||0;slugs.set(base,n+1);h.id=n?base+'-'+(n+1):base}
+ $('aside').innerHTML='<b>On this page</b>'+Array.from(main.querySelectorAll('h2'),h=>'<a href="#'+p.id+'/'+h.id+'">'+h.textContent+'</a>').join('')
  nav.classList.remove('open');closeSearch();window.scrollTo(0,0);if(anchor)document.getElementById(anchor)?.scrollIntoView()
 }
 window.onhashchange=show;show()
