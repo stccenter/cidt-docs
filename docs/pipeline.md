@@ -21,6 +21,10 @@ The scripts query `http://localhost:9090/api/v1/query`. Here, `localhost` means 
 
 **What “Synced 176 servers” means.** On December 5, five consecutive batches each included 176 distinct IPs. Only 113 endpoints responded successfully. A target with `up = 0` still gets a row. If a target disappears from the query entirely, its previous current row can remain in place. Individual measurements can also be missing after a successful commit.
 
+We repeated the Prometheus queries at the stored 06:55 UTC batch time on each day from December 6 through 12. All 1,232 reachability values agreed with PostgreSQL. Across 791 comparisons per metric, the largest differences were 0.0203 percentage points for CPU, 0.0011 for memory and 0.0001 for disk.
+
+The script records the batch time after it queries each metric. We can check how closely the values agree at that time, but we cannot replay the exact instant of each original request. The [August CPU readings](telemetry.md#when-did-reachability-change) show why the distinction matters.
+
 ## Follow an alert batch
 The alerts script reads Prometheus's `ALERTS` series and appends pending and firing observations to `alert_snapshots`. It updates `cidt_etl_success_seconds{pipeline="alerts"}` after commit, including a successful poll with zero alerts. The December 7 update also writes `alert_collection_batches` with a capture timestamp and record count in the same transaction as the snapshots. This records an empty successful poll explicitly. API errors, warnings and invalid response shapes do not record success.
 

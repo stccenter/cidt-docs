@@ -25,7 +25,9 @@ Compare each observation with the previous one for the same IP, ordered by times
 
 On December 12 we compared samples one second to eight minutes apart. We found 37 changes from up to down and 37 from down to up. The 36 failures in [two August batches](telemetry.md#when-did-reachability-change) each had a recovery at the next check. The median interval was 4.39 minutes, the mean 4.55 and the longest 4.76.
 
-The remaining two changes belonged to the OpenStack controller. Its scrape failed on October 25 at 05:40 UTC. The [December 3 recovery](changes.md#december-3-2026) appears at 16:50 UTC. The comparison broke on November 20 at 04:10 UTC because a state was missing or more than eight minutes separated samples. We cannot count the intervening weeks as a continuous outage.
+The remaining two changes belonged to the OpenStack controller. Its scrape failed on October 25 at 05:40 UTC. The [December 3 recovery](changes.md#december-3-2026) appears at 16:50 UTC.
+
+On November 20 the whole fleet went ten minutes between batches. The 04:00 and 04:10 UTC batches each held 176 rows, with `up = 0` for the controller in both. That interval exceeded the eight-minute limit for pairing observations. What happened between checks remains unknown.
 
 Prometheus saw the controller about 42 seconds after boot. The five-minute collector recorded it later.
 

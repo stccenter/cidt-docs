@@ -14,6 +14,10 @@ The December review found 25 low-space alerts across 13 servers. Twelve root fil
 
 Notifications group by alert name. The initial wait is two minutes, group updates wait 30 minutes and unresolved notifications repeat daily. Critical alerts also send recovery messages. The projection uses a six-hour linear trend. Its accuracy still needs evaluation.
 
+**Which disk is full?** One server showed 16.37% disk use on December 12 while its root filesystem was 96.76% full. The [metrics job](pipeline.md#follow-a-metrics-batch) adds available space across the selected ext and XFS mounts before comparing it with their combined size. To check space on `/`, read that mount separately.
+
+At 06:55 UTC each day from December 6 through 12, two hosts reached 90% combined use. Thirteen had at least one filesystem at or above 90%. On December 12 the root filesystem reached that level on all eleven additional hosts. We used 90% for comparison. The email rule above also checks free space in GiB and how long the condition lasts.
+
 ## Watching the collectors
 A separate rule covers missing collection or zero reachable targets. Two ETL checks watch for missing or overdue success timestamps after 15 minutes. The backup threshold is 26 hours. Each of these three job checks has a two-minute hold before notification routing begins.
 

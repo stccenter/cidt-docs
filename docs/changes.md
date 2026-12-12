@@ -4,13 +4,14 @@ Operational findings from the CIDT infrastructure. These dated observations are 
 ## December 12, 2026
 
 - **Both feeds were current at 01:11 Eastern.** The latest metrics and alert snapshots were from 01:10. We compared the [history tables](database.md#original-five-tables) with the December 5 restore.
-- **The same 15 addresses missed both August checks.** Six others missed the second. [Both batches](telemetry.md#when-did-reachability-change) contained all 176 addresses.
-- **The controller accounts for the unmatched transitions.** A [break in its history](database.md#reading-a-transition) separates the October 25 failure from the December 3 recovery.
-- **Four addresses accounted for every [disk reading at or above 90%](telemetry.md#resolution-and-retention).** No recorded CPU or memory value reached that threshold in the reachable samples.
+- **The [Prometheus replay](pipeline.md#follow-a-metrics-batch) matched all 1,232 reachability values.** We compared one batch a day for seven days.
+- **The same 15 addresses missed both August checks.** Six others missed the second. The [August 22 CPU average](telemetry.md#when-did-reachability-change) fell from 13.83% to 0.57% when we counted only responding targets.
+- **A [ten-minute gap](database.md#reading-a-transition) split the controller history.** The November 20 gap affected the whole fleet.
+- **The [host disk total](alerts.md#notification-policy) hid nearly full root filesystems.** On December 12 eleven hosts were below 90% overall while their root filesystems were at or above 90%.
 - **Two rules accounted for most firing alerts.** Grouping repeated observations gave [360 possible episodes](alerts.md#how-often-did-the-alerts-recur).
 - **Four intervals between metrics batches exceeded 15 minutes.** The [longest gap](pipeline.md#gaps-in-metric-collection) matches the September investigation.
 
-The collectors saved complete batches during both August drops in reachability. The cause remains open. The controller history shows why we cannot assume a machine stayed down between two observations.
+The stored measurements agreed closely with Prometheus in the seven batches we checked. To interpret them, check which targets responded and which filesystem the operator needs to inspect.
 
 ## December 10, 2026
 
