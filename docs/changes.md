@@ -1,6 +1,10 @@
 # Change log
 Operational findings from the CIDT infrastructure. These dated observations are not a live system feed.
 
+## December 12, 2026
+
+The [read-only database audit](database.md#december-12-2026-audit) counted 9,210,432 metric observations, 2,390,604 alert snapshots and 142,443 older alert records. Both feeds had data through 01:10 EST. Failed scrapes accounted for 35.92% of stored observations. Ten alert rules appeared, with two accounting for 95.55% of firing rows. Counting separate incidents and recoveries requires a transition analysis.
+
 ## December 10, 2026
 
 After the Windows 11 25H2 installation, PostgreSQL, both data feeds, the Omniverse bridge and live scene status were checked successfully. Ollama inference and a read-only Ollama-to-MCP call also worked. Qwen passed isolated T03 and T06 checks with noted overstatements; the six-run T07 comparison found a recurring false-recency claim from Qwen and unreliable history-tool arguments from Llama. These are recovery and test checkpoints, not proof of uninterrupted service or reproduction of the full archived benchmark. See the [workstation timeline](workstation.md#december-10-windows-11-25h2-installed) and [benchmark review](research.md#model-hosting-and-what-we-can-test-independently).
