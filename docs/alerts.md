@@ -22,5 +22,25 @@ At [commit 886baad](https://github.com/VictorC55/CIDT/blob/886baad/mcp_files/ser
 
 Runtime `ee2f886` changes MCP alert queries to filter firing records from the explicit latest batch. This corrects the historical selection described above when the updated server is used. Empty-success clearing passed an isolated PostgreSQL test; the live collector was not forced into an empty state. The separate [Resend branch](https://github.com/VictorC55/CIDT/tree/yahya/add-resend-alert-notifications) does not establish a second live email route.
 
+## How often did the alerts recur?
+A single alert can appear in every five-minute batch for days. On December 12 we counted 2,390,356 firing rows and 248 pending rows. Two rules accounted for 95.55% of the firing rows.
+
+For a second count we grouped firing rows by rule, severity, IP, instance, device and mount point. We started a new episode after more than eight minutes without a matching row. The second count included 138 more firing rows.
+
+| Rule | Firing rows | IPs | Episodes |
+| --- | ---: | ---: | ---: |
+| HostOutOfDiskSpace | 1,211,711 | 16 | 142 |
+| HostFilesystemDeviceError | 1,072,202 | 16 | 124 |
+| NFSDeviceError | 53,245 | 16 | 46 |
+| DiskSpaceWarning | 30,134 | 13 | 26 |
+| ClockUnsynchronized | 16,205 | 7 | 14 |
+| DiskSpaceCritical | 4,636 | 2 | 4 |
+| FilesystemReadOnly | 2,320 | 1 | 2 |
+| DiskExhaustion72h | 41 | 1 | 2 |
+
+The 2,390,494 firing rows yielded 360 possible episodes. A missed poll can split one continuing alert. Several devices can also report the same underlying problem. Check the [batch record](database.md#alert-batch-metadata) before treating a missing alert as a recovery.
+
+The two collector alerts, `CIDTAlertsETLStale` and `CIDTMetricsETLStale`, each appeared once as pending. Neither appeared as firing.
+
 ## Limits
 The down rule looks for a successful scrape in the preceding hour or an already firing incident. Long-standing failures can remain outside email. Review the complete inventory separately. The offline tests covered missing, stale and healthy heartbeats. Actual inbox receipt and total monitoring-host loss remain untested.

@@ -63,6 +63,18 @@ LIMIT 5;
 
 Neither writer automatically backfills missed intervals. The [September incident](gap.md) shows how a running schedule can coexist with an 18-day database gap.
 
+### Gaps in metric collection
+On December 12 we found four intervals longer than 15 minutes between successive timestamps in `server_metrics_history`. The times below include the usual five minutes between batches.
+
+| Previous observation (UTC, 2026) | Next observation (UTC, 2026) | Minutes apart |
+|---|---|---:|
+| May 25 22:43:25 | May 25 23:00:02 | 16.61 |
+| Jul 9 13:45:01 | Jul 9 14:20:01 | 35.00 |
+| Sep 10 15:15:01 | Sep 10 15:30:02 | 15.01 |
+| Sep 14 04:20:02 | Oct 2 18:10:01 | 26,749.99 |
+
+This check finds periods when no target has a row. To check one missing machine, [compare consecutive samples for its IP](database.md#reading-a-transition).
+
 ## Other jobs on the same host
 - `/home/prometheus/etl/test1.py` exports a CSV every minute. Its log is `/var/log/etl.log`. Cleanup runs every five minutes and removes CSVs older than five minutes. The downstream consumer is still unknown.
 - `/usr/local/bin/system_metrics.sh` refreshes hardware information for Node Exporter every five minutes.

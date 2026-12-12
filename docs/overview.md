@@ -18,11 +18,11 @@ A response from a metrics endpoint tells us the endpoint is reachable. A row in 
 - [Review the proposed study](study.md) for the next experiment and its limits.
 
 ## What we know
-These are dated observations from December 5–8, 2026. This documentation does not poll the live system.
+These are dated observations from December 5–12, 2026. This documentation does not poll the live system.
 
 | Layer | Evidence | Open question |
 | --- | --- | --- |
-| Collection | 113 of 176 targets responded | Which silent machines should be online? |
+| Collection | [113 of 176 addresses responded](telemetry.md#when-did-reachability-change) at least once through December 12 | Which silent machines should be online? |
 | Storage | Five consecutive batches held 176 distinct IPs each | Are all individual fields fresh? |
 | Recovery | Manual restore verified and first scheduled archive created | Can the application reconnect after restore? |
 | Visualization | [106 mapped nodes; one node checked against database and materials; watchdog expiry and recovery observed](scene.md) | Isolated expired-input and MCP reset tests passed December 8. Physical identity and transition latency remain open. |

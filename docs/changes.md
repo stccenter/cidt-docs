@@ -3,9 +3,12 @@ Operational findings from the CIDT infrastructure. These dated observations are 
 
 ## December 12, 2026
 
-The [read-only database audit](database.md#december-12-2026-audit) counted 9,210,432 metric observations, 2,390,604 alert snapshots and 142,443 older alert records. Both feeds had data through 01:10 EST. Failed scrapes accounted for 35.92% of stored observations. Ten alert rules appeared, with two accounting for 95.55% of firing rows.
+- **Both feeds were current at 01:11 Eastern.** The latest metrics and alert snapshots were from 01:10. We compared the [history tables](database.md#original-five-tables) with the December 5 restore.
+- **Reachability changed on 21 addresses.** [Two August windows](telemetry.md#when-did-reachability-change) account for at least 36 of the 37 changes from up to down.
+- **Two rules accounted for most firing alerts.** Grouping repeated observations gave [360 possible episodes](alerts.md#how-often-did-the-alerts-recur).
+- **Four intervals between metrics batches exceeded 15 minutes.** The [longest gap](pipeline.md#gaps-in-metric-collection) matches the September investigation.
 
-The [follow-up analysis](database.md#december-12-follow-up-on-scrape-transitions) found that 21 of 176 IPs changed scrape state. Two August windows accounted for at least 36 of 37 failure transitions. The duration query paired 36 failures with recoveries. A separate analysis identified [360 candidate alert episodes](database.md#candidate-alert-episodes) and [four gaps in metric collection](database.md#gaps-in-metric-collection) over 15 minutes. The number of independent incidents remains unknown.
+The December 12 review showed how often the same condition appeared in successive batches. We still need to establish what caused the August failures and how many separate incidents the alerts represent.
 
 ## December 10, 2026
 

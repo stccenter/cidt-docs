@@ -35,6 +35,24 @@ const pages=/*PAGES*/, $=x=>document.querySelector(x),nav=$('nav'),main=$('main'
 function closeSearch(){results.hidden=true;q.value='';q.blur()}
 function show(){
  let [id,anchor]=location.hash.slice(1).split('/')
+ // Preserve links shared before the December 12 findings moved to their topic pages.
+ if(id==='database'){
+   const moved=new Map([
+     ['december-12-2026-audit','database/original-five-tables'],
+     ['december-12-follow-up-on-scrape-transitions','database/reading-a-transition'],
+     ['scrape-results','telemetry/when-did-reachability-change'],
+     ['two-august-clusters','telemetry/when-did-reachability-change'],
+     ['observed-recovery-intervals','database/reading-a-transition'],
+     ['alert-snapshots-by-rule','alerts/how-often-did-the-alerts-recur'],
+     ['candidate-alert-episodes','alerts/how-often-did-the-alerts-recur'],
+     ['gaps-in-metric-collection','pipeline/gaps-in-metric-collection']
+   ])
+   if(moved.has(anchor)){
+     const route=moved.get(anchor)
+     history.replaceState(null,'','#'+route)
+     ;[id,anchor]=route.split('/')
+   }
+ }
  if(id==='poster'){id='publications';anchor='victor-cao-connecting-a-question-to-a-rack'}
  let i=Math.max(0,pages.findIndex(p=>p.id===id)),p=pages[i]
  nav.innerHTML=pages.map((a,j)=>(pages[j-1]?.group!==a.group?'<b>'+a.group+'</b>':'')+'<a href="#'+a.id+'" '+(i===j?'class="active" aria-current="page"':'')+'>'+a.title+'</a>').join('')

@@ -16,6 +16,8 @@ A monthly count showed just 43.9% of the expected September rows. Looking at the
 ## Why the numbers match
 There were 5,350 five-minute intervals between the boundary batches. Excluding the successful endpoint gives 5,349 missed batches. At 176 targets per batch, that is 941,424 expected records. The collector log independently recorded 5,349 consecutive failures, including 5,324 recovery-mode errors.
 
+The December 12 check of [all four gaps over 15 minutes](pipeline.md#gaps-in-metric-collection) found the same September and October boundaries in the metrics history.
+
 ## Evidence and uncertainty
 [Zifu’s workstation](workstation.md) has 64 GB of physical RAM. Windows attributed about 100 GiB of committed virtual memory to kit.exe. Several services failed in the same window. The evidence supports memory pressure as a possible trigger. It does not prove a leak or explain the duration of database recovery.
 
