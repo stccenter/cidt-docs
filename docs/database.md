@@ -23,11 +23,11 @@ The Python writer uses UTC. The history column stores a timestamp without a time
 ## Reading a transition
 Compare each observation with the previous one for the same IP, ordered by timestamp and ID. Keep both sides of the transition and calculate the time between them. A missing interval widens uncertainty. The first down sample gives a bound on when monitoring noticed a change.
 
-On December 12 we compared samples one second to eight minutes apart. We found 37 changes from up to down and 37 from down to up. At least 36 of the failures fell in [two August windows](telemetry.md#when-did-reachability-change).
+On December 12 we compared samples one second to eight minutes apart. We found 37 changes from up to down and 37 from down to up. The 36 failures in [two August batches](telemetry.md#when-did-reachability-change) each had a recovery at the next check. The median interval was 4.39 minutes, the mean 4.55 and the longest 4.76.
 
-We could pair 36 failures with a recovery before a missing state or a gap over eight minutes. The median time between samples was 4.39 minutes, the mean 4.55 and the longest 4.76. The samples cannot tell us exactly when the endpoint became reachable again. The pairing query omitted the one-second minimum. We need the individual records to explain the difference in counts.
+The remaining two changes belonged to the OpenStack controller. Its scrape failed on October 25 at 05:40 UTC. The [December 3 recovery](changes.md#december-3-2026) appears at 16:50 UTC. The comparison broke on November 20 at 04:10 UTC because a state was missing or more than eight minutes separated samples. We cannot count the intervening weeks as a continuous outage.
 
-For a timed example, see the [December 3 controller recovery](changes.md#december-3-2026).
+Prometheus saw the controller about 42 seconds after boot. The five-minute collector recorded it later.
 
 ## Alert batch metadata
 

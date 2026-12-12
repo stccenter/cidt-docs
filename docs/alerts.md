@@ -42,5 +42,7 @@ The 2,390,494 firing rows yielded 360 possible episodes. A missed poll can split
 
 The two collector alerts, `CIDTAlertsETLStale` and `CIDTMetricsETLStale`, each appeared once as pending. Neither appeared as firing.
 
+In the hour around each [August drop in reachability](telemetry.md#when-did-reachability-change), only `HostOutOfDiskSpace` and `HostFilesystemDeviceError` appeared in the snapshots. The counts cover the whole hour. They do not show whether either alert began when the scrapes failed.
+
 ## Limits
 The down rule looks for a successful scrape in the preceding hour or an already firing incident. Long-standing failures can remain outside email. Review the complete inventory separately. The offline tests covered missing, stale and healthy heartbeats. Actual inbox receipt and total monitoring-host loss remain untested.

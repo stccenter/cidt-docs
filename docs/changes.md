@@ -4,11 +4,13 @@ Operational findings from the CIDT infrastructure. These dated observations are 
 ## December 12, 2026
 
 - **Both feeds were current at 01:11 Eastern.** The latest metrics and alert snapshots were from 01:10. We compared the [history tables](database.md#original-five-tables) with the December 5 restore.
-- **Reachability changed on 21 addresses.** [Two August windows](telemetry.md#when-did-reachability-change) account for at least 36 of the 37 changes from up to down.
+- **The same 15 addresses missed both August checks.** Six others missed the second. [Both batches](telemetry.md#when-did-reachability-change) contained all 176 addresses.
+- **The controller accounts for the unmatched transitions.** A [break in its history](database.md#reading-a-transition) separates the October 25 failure from the December 3 recovery.
+- **Four addresses accounted for every [disk reading at or above 90%](telemetry.md#resolution-and-retention).** No recorded CPU or memory value reached that threshold in the reachable samples.
 - **Two rules accounted for most firing alerts.** Grouping repeated observations gave [360 possible episodes](alerts.md#how-often-did-the-alerts-recur).
 - **Four intervals between metrics batches exceeded 15 minutes.** The [longest gap](pipeline.md#gaps-in-metric-collection) matches the September investigation.
 
-The December 12 review showed how often the same condition appeared in successive batches. We still need to establish what caused the August failures and how many separate incidents the alerts represent.
+The collectors saved complete batches during both August drops in reachability. The cause remains open. The controller history shows why we cannot assume a machine stayed down between two observations.
 
 ## December 10, 2026
 
