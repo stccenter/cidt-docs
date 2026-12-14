@@ -1,6 +1,13 @@
 # Change log
 Operational findings from the CIDT infrastructure. These dated observations are not a live system feed.
 
+## December 14, 2026
+
+- **One logical CPU averaged 100% busy while the [host average](pipeline.md#follow-a-metrics-batch) was 4.69%.** We found this reading in the December 1 batch at 06:05 UTC.
+- **Prometheus still had fresh samples during [two gaps in collection](pipeline.md#gaps-in-metric-collection).** Both PostgreSQL feeds missed the same five-minute intervals on November 20 and December 10.
+
+We compared the stored batches with Prometheus from November 18 through December 14. Individual CPU readings showed activity hidden by the host average, and scrape times helped distinguish missing batches from failed scrapes.
+
 ## December 12, 2026
 
 - **Both feeds were current at 01:11 Eastern.** The latest metrics and alert snapshots were from 01:10. We compared the [history tables](database.md#original-five-tables) with the December 5 restore.

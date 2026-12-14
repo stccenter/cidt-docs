@@ -25,6 +25,8 @@ We repeated the Prometheus queries at the stored 06:55 UTC batch time on each da
 
 The script records the batch time after it queries each metric. We can check how closely the values agree at that time, but we cannot replay the exact instant of each original request. The [August CPU readings](telemetry.md#when-did-reachability-change) show why the distinction matters.
 
+The CPU percentage averages all logical CPUs on a host. At 06:05 UTC on December 1 the host average was 4.69%, but one logical CPU averaged 100% busy over the preceding five minutes. From November 18 through December 14 we found 180 five-minute observations where at least one logical CPU reached 90%. The host average was below 20% in 178 of them. One host accounted for 166 of the 180 observations.
+
 ## Follow an alert batch
 The alerts script reads Prometheus's `ALERTS` series and appends pending and firing observations to `alert_snapshots`. It updates `cidt_etl_success_seconds{pipeline="alerts"}` after commit, including a successful poll with zero alerts. The December 7 update also writes `alert_collection_batches` with a capture timestamp and record count in the same transaction as the snapshots. This records an empty successful poll explicitly. API errors, warnings and invalid response shapes do not record success.
 
@@ -78,6 +80,8 @@ On December 12 we found four intervals longer than 15 minutes between successive
 | Sep 14 04:20:02 | Oct 2 18:10:01 | 26,749.99 |
 
 This check finds periods when no target has a row. To check one missing machine, [compare consecutive samples for its IP](database.md#reading-a-transition).
+
+Two shorter gaps affected both metrics and alert snapshots. PostgreSQL had no batch at 04:05 UTC on November 20 or 16:40 UTC on December 10. At both times Prometheus had an `up` sample less than ten seconds old for each of the 176 targets. Of those targets, 112 responded in November and 113 in December. The records do not explain why the batches were missing.
 
 ## Other jobs on the same host
 - `/home/prometheus/etl/test1.py` exports a CSV every minute. Its log is `/var/log/etl.log`. Cleanup runs every five minutes and removes CSVs older than five minutes. The downstream consumer is still unknown.
