@@ -55,6 +55,11 @@
     "title": "Backups and recovery"
   },
   {
+    "group": "Operations",
+    "id": "telemetry-preservation",
+    "title": "Secondary telemetry preservation"
+  },
+  {
     "group": "Research",
     "id": "publications",
     "title": "Research"
@@ -73,6 +78,11 @@
     "group": "Research",
     "id": "research-resources",
     "title": "Benchmark resources"
+  },
+  {
+    "group": "Research",
+    "id": "incident-diagnosis-benchmark",
+    "title": "Incident diagnosis benchmark"
   },
   {
     "group": "Field notes",
