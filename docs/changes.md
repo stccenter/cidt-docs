@@ -1,6 +1,12 @@
 # Change log
 Operational findings from the CIDT infrastructure. These dated observations are not a live system feed.
 
+## December 15, 2026
+
+**Incident diagnosis replay.** A separate SQL verifier recomputed the truth for 12 synthetic incident cases. Five models made 60 attempts; 58 were valid. Four models called a failed target scrape working in a case with a green dashboard and a healthy peer. A follow-up that removed peer observations left only five valid matched pairs after rate limits; none changed outcome. That is not enough to establish a benefit from target-only evidence. See the [incident diagnosis benchmark](incident-diagnosis-benchmark.md).
+
+**Secondary collector preservation.** Two historical block cohorts passed file checksum verification, and all 12 database dumps were independently backed up and verified. At the evening checkpoint, 18 of 25 older archive blocks had passed isolated restore checks; the larger copies and the remaining restore checks were still running. No production merge was made. See [secondary telemetry preservation](telemetry-preservation.md).
+
 ## December 14, 2026
 
 - **One logical CPU averaged 100% busy while the [host average](pipeline.md#follow-a-metrics-batch) was 4.69%.** We found this reading in the December 1 batch at 06:05 UTC.
