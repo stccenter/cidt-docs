@@ -37,4 +37,10 @@ The model sometimes confused scrape failure with a confirmed outage or reported 
 
 **v0.1, workstation verification.** The project team reported a successful local run through an independent read-only harness, separate from Open WebUI. The subsequent exploratory investigations surfaced two distinct issues: an answer cut off by the generation limit was marked complete, and a later request was blocked by the harness's preflight budget check. The latter did not establish that the model itself ran out of context. Execution and answer correctness are separate.
 
-**v0.2, offline verification.** A separate research branch checks output termination, reserves space for the answer, and can make one bounded final attempt without additional tool calls. It also tests a compact representation that retains evidence. These checks used simulated model responses. The revision has not been verified on the workstation and does not establish improved reasoning accuracy. Neither version changes the production telemetry pipeline.
+**v0.2, offline development.** A separate research branch checks output termination, reserves space for the answer, and can make one bounded final attempt without additional tool calls. It also tests a compact representation that retains evidence. These development checks used simulated model responses. Neither version changes the production telemetry pipeline.
+
+### v0.2 workstation verification
+
+The project team verified v0.2 on the workstation and froze the tested revision. In six exploratory investigations using the same context setting, the number of apparently complete answers was 6 of 6, versus 4 of 6 for v0.1. The v0.2 runs had no truncated answers or requests rejected by the context guard. The number of tool calls was 9, versus 17 in the earlier runs. Two answers still showed evidence interpretation problems: contradictory alert values and an unsupported inference about independent machine-state tracking.
+
+These are execution observations, not independently graded reasoning results or statistically validated improvements. A separate research design proposes controlled replay and comparison of predefined tools, restricted direct queries, and hybrid access. The new capabilities have not been implemented.
