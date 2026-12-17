@@ -5,6 +5,8 @@ Operational findings from the CIDT infrastructure. These dated observations are 
 
 **CIDT-Agent.** A local Qwen3.5-4B conversation called the fleet-health tool through the local CIDT-Agent prototype. It still reads primary telemetry only. The [CIDT-Agent notes](cidt-agent.md) document architecture, observed reasoning mistakes and outstanding checks.
 
+**CIDT-Agent reference harness.** The project team verified v0.1 on a workstation. v0.2 addresses output truncation and context-budget handling in offline tests only. See the [reference harness notes](cidt-agent.md#independent-reference-harness).
+
 **Secondary telemetry canary.** The one-endpoint pilot is live. A one-time expanded write and a separate read-only view preserved 176 primary entries and represented 80 approved secondary IP candidates, without duplicate IPs. The expanded writer initially failed a database access check. After that was resolved, the independent five-minute job was enabled. Its first automatic history batch committed at 08:13 UTC on December 17 with 80 distinct secondary observations. The pilot was not duplicated in current state, and all 176 primary entries and existing jobs were unchanged. The 24-hour observation and the post-activation backup check are pending. See [secondary history and continuous collection](telemetry-preservation.md#secondary-history-and-continuous-collection).
 
 ## December 15, 2026

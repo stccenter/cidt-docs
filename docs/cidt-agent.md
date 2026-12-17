@@ -1,4 +1,4 @@
-# CIDT-Agent: local conversational interface
+# CIDT-Agent: reference harness and local prototype
 
 A December 17, 2026 workstation test demonstrated a local chat interface that selected a fleet-health tool and returned a summary. This was an experimental proof of concept, not a public service or a formal benchmark.
 
@@ -31,3 +31,10 @@ The prototype reads the original primary dataset. The [secondary ingestion write
 ## What the test did not establish
 
 The model sometimes confused scrape failure with a confirmed outage or reported inferred units as fact. It needed clearer distinctions between collection time and measurement freshness, between high utilization and an actual problem, and between primary-source coverage and the full CIDT inventory. These were qualitative observations from one interaction. The effective extended context and simultaneous GPU use with Omniverse still need testing. Gateway tool restrictions alone do not establish database-level isolation.
+
+
+## Independent reference harness
+
+**v0.1, workstation verification.** The project team reported a successful local run through an independent read-only harness, separate from Open WebUI. The subsequent exploratory investigations surfaced two distinct issues: an answer cut off by the generation limit was marked complete, and a later request was blocked by the harness's preflight budget check. The latter did not establish that the model itself ran out of context. Execution and answer correctness are separate.
+
+**v0.2, offline verification.** A separate research branch checks output termination, reserves space for the answer, and can make one bounded final attempt without additional tool calls. It also tests a compact representation that retains evidence. These checks used simulated model responses. The revision has not been verified on the workstation and does not establish improved reasoning accuracy. Neither version changes the production telemetry pipeline.
