@@ -1,18 +1,25 @@
-# Secondary telemetry preservation
+# Secondary telemetry preservation and integration
 
-*Operations field note, December 15, 2026. Preservation and validation in progress; no production merge.*
+The primary and secondary Prometheus collectors remain independent. They overlap, but do not monitor identical inventories. The database integration keeps the source and timestamps with each observation and gives the primary precedence for shared addresses. It does not merge or backfill historical data.
 
-An inventory review confirmed that two Prometheus collectors overlap but are not equivalent. The secondary collector adds responding endpoints that the primary collector does not see. One candidate appears to be an alias, so additional responding endpoints should not be equated with additional physical machines. CIDT still reads from the primary collector only.
+## Archive preservation
 
-## Verified so far
+The copied historical archives and their redundant copies were checked against their source manifests. All 25 isolated archive restore checks passed, and all 12 database dump/checksum pairs were verified. A block's nominal metadata range can extend beyond its last observed sample. Passing archive checks does not establish uninterrupted collection or point-in-time recovery.
 
-- Two cohorts of 24 historical time-series blocks each were copied and verified with per-file SHA-256 checksums. Representative blocks were opened with a version-matched Prometheus in isolation and queried. The two cohorts cover different periods; neither is a claim of continuous coverage.
-- The older archive and a second copy of the telemetry backup are still transferring. At the December 15 evening check, **18 of 25 older archive blocks** had passed isolated recovery checks. The restore test reads copied blocks and does not change either live collector.
-- All **12 database dumps** and their checksums were separately copied and verified. This establishes that the checked files match; it is not a claim that every possible database recovery path has been tested.
-- A block's metadata endpoint can extend beyond the last observed sample. Recovery reports distinguish the nominal block range from the range actually observed by a query.
+## Live pilot and expanded canary
 
-## What still needs verification
+One allowlisted secondary endpoint has been writing current scrape, CPU and memory observations every five minutes alongside the existing collector. That pilot writes to separate database storage. Its first automatic run was verified. The existing readers, history, alerts and scene continue to use their original paths.
 
-Finish the outstanding copies, match their contents against the source inventory and checksums, and test the remaining archive blocks. A later integration should start in isolation, preserve which collector contributed each observation, and resolve shared targets before combining alerts or availability counts. Production collectors, dashboards, and alert routing were not changed by this work.
+A December 17 one-time production canary verified an additive read-only view with **176 unchanged primary entries and 80 approved secondary IP candidates**, including the pilot. No IP appeared twice. The pilot was linked to a verified machine identifier; the other candidates remain provisional endpoint identities. Excluded aliases and unresolved conflicts were not merged or onboarded. The canary is a count of endpoints, not 80 verified distinct machines.
 
-For the related benchmark work, see the [incident diagnosis benchmark](incident-diagnosis-benchmark.md).
+The new records preserved source, sample time, evaluation time and the target API's separate last-scrape timestamp. Thirty-five of the 79 new rows had working scrapes and fresh CPU and memory. The other 44 had failed scrapes; this does not establish whether the machines were down. The oldest accepted scrape sample at write was 11.5 seconds old. The current view masks aged-out observations instead of labeling them as failures.
+
+A five-run count-query check had medians of 0.082 ms on the existing view and 0.629 ms on the expanded view. This is not a workload or throughput benchmark. A production transaction savepoint verified that the additive objects could be removed without changing the original view. Repeated ingestion, missing-source masking and recovery passed in an isolated database. No production outage was induced.
+
+## Continuous expansion is not enabled
+
+The isolated writer tests passed, including duplicate suppression and handling an uncertain commit response without replaying the write. A reporting error after the first canary commit was corrected; the saved data had been verified separately without another write. The production database rejected the expanded writer's restricted login, so the additional schedule was not installed. The one-endpoint pilot is unaffected. The next completed nightly backup will be checked for the new tables and view; coverage is not yet verified.
+
+After access is approved and configured, the expansion should use an independent five-minute job with bounded execution, separate logs and freshness checks. Each new source needs verified access and explicit membership. If a secondary inventory cannot be verified, the expanded view masks those readings and continues to report the primary independently. No MCP, alert or Omniverse migration, archive merge, or historical backfill is part of this change.
+
+See [Collection jobs](pipeline.md), [Backups and recovery](backup.md), and the [incident diagnosis benchmark](incident-diagnosis-benchmark.md).

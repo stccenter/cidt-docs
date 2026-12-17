@@ -1,6 +1,10 @@
 # Change log
 Operational findings from the CIDT infrastructure. These dated observations are not a live system feed.
 
+## December 17, 2026
+
+**Secondary telemetry canary.** The one-endpoint pilot is live. A one-time expanded write and a separate read-only view preserved 176 primary entries and represented 80 approved secondary IP candidates, without duplicate IPs. The expanded schedule is not enabled: the restricted writer connection was rejected in preflight. Existing consumers and collection jobs were unchanged. See [secondary telemetry preservation and integration](telemetry-preservation.md#live-pilot-and-expanded-canary).
+
 ## December 15, 2026
 
 **Incident diagnosis replay.** A separate SQL verifier recomputed the truth for 12 synthetic incident cases. Five models made 60 attempts; 58 were valid. Four models called a failed target scrape working in a case with a green dashboard and a healthy peer. A follow-up that removed peer observations left only five valid matched pairs after rate limits; none changed outcome. That is not enough to establish a benefit from target-only evidence. See the [incident diagnosis benchmark](incident-diagnosis-benchmark.md).
