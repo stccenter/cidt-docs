@@ -13,6 +13,7 @@ CIDT connects the machines managed by George Mason University's NSF Spatiotempor
 A response from a metrics endpoint tells us the endpoint is reachable. A row in a database tells us a collector saved an observation. To establish what an operator saw, we still need a timestamped observation of the scene.
 
 ## Where to start
+- [Try the local CIDT-Agent workflow](cidt-agent.md) for the December 17 conversational proof of concept and its primary-only coverage.
 - [Explore CIDT research](publications.md) by Yahya Masri, Emily Ma, Victor Cao and their collaborators.
 - [Read about the 18-day gap](gap.md) to see how the twin can lose sight of the entire inventory.
 - [Review the proposed study](study.md) for the next experiment and its limits.

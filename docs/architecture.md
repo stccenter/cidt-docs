@@ -14,6 +14,10 @@ R002U10 (`10.192.20.22`, or .22) initiates the [collection jobs](pipeline.md) an
 ## How we verified the direction
 A search on the workstation found several database readers. The scheduled writer appeared in root's cron table on the monitoring server. Its code queried local Prometheus and opened PostgreSQL on the workstation. A read-only database session confirmed both connection addresses. A full backup and restore tested the return data path.
 
+## Local conversational path
+
+[CIDT-Agent](cidt-agent.md) is a separate, local-only interface. Open WebUI orchestrates Ollama inference and tool calls through a local gateway to a limited set of telemetry functions. The current tools query the primary dataset; the independent [expanded secondary writer](telemetry-preservation.md#secondary-history-and-continuous-collection) does not change what the agent sees.
+
 ## Failure boundaries
 The collector can run without an interactive remote desktop session. The workstation still has to accept database connections. If it stops, Prometheus can retain local samples while PostgreSQL and the scene fall behind. No automatic replay currently closes that gap.
 

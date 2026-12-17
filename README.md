@@ -2,4 +2,4 @@
 
 Documentation for the Computing Infrastructure Digital Twin at George Mason University's NSF Spatiotemporal Innovation Center.
 
-[Open the CIDT documentation](https://cidt-eight.vercel.app/)
+[Open the CIDT documentation](https://cidt.space/) · [CIDT-Agent](https://cidt.space/#cidt-agent)

@@ -3,6 +3,10 @@ These research tracks share infrastructure data. Their experiments answer differ
 
 See [Research](publications.md) for the log benchmark, three project abstracts and model-level results from Victor Cao’s poster.
 
+## Local conversational proof of concept
+
+On December 17, a Qwen3.5-4B conversation retrieved production fleet health through the local-only [CIDT-Agent](cidt-agent.md) interface. This test is separate from the formal MCP and incident-diagnosis evaluations below.
+
 ## Assistant and spatial actions
 The MCP server exposes inventory lookup, measurements, historical queries and scene controls. A bridge carries visualization requests to Omniverse. One example is to resolve a machine, retrieve its latest observations, focus its scene object, and clear a diagnostic highlight.
 

@@ -1,6 +1,10 @@
 # Zifu’s Windows workstation
 **DESKTOP-RBVO7LD** is the physical PC in George Mason University’s Research Hall, room 255B, that the team calls **Zifu’s remote desktop**. It hosts the live CIDT database and runs NVIDIA Omniverse. Team members use Chrome Remote Desktop to operate the PC remotely.
 
+## Local CIDT-Agent interface
+
+See the [CIDT-Agent](cidt-agent.md) overview for the December 17 local conversational test. Use the internal operator runbook for startup.
+
 ## Quick guide: open Omniverse
 On Zifu's Windows desktop, open **Command Prompt as administrator** and run:
 
