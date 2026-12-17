@@ -1,4 +1,6 @@
 # Research
+
+The publications and prototypes below cover broader CIDT work. The immediate research priority is [CIDT-Bench](cidt-bench.md), a separate benchmark program. Victor Cao’s published ASSIP evaluation is historical context, not a result from CIDT-Bench.
 CIDT research spans system logs, physical infrastructure, scheduling and operator decisions. The journal article below benchmarks log interpretation. The three project abstracts appeared in George Mason University's *Journal of Student-Scientists' Research*.
 
 Victor Cao and Emily Ma were high-school interns who worked with GMU through its summer ASSIP program. Their projects below connect infrastructure modeling, monitoring and AI research.

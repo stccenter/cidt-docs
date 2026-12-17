@@ -32,7 +32,7 @@
   {
     "group": "System",
     "id": "workstation",
-    "title": "Zifu's Windows workstation"
+    "title": "Workstation verification"
   },
   {
     "group": "System",
@@ -66,6 +66,11 @@
   },
   {
     "group": "Research",
+    "id": "cidt-bench",
+    "title": "CIDT-Bench"
+  },
+  {
+    "group": "Research",
     "id": "publications",
     "title": "Research"
   },
@@ -87,7 +92,7 @@
   {
     "group": "Research",
     "id": "incident-diagnosis-benchmark",
-    "title": "Incident diagnosis benchmark"
+    "title": "December 15 incident experiments"
   },
   {
     "group": "Field notes",

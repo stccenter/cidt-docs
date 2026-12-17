@@ -1,4 +1,6 @@
 # Measuring awareness
+
+This proposed physical-event-to-visible-scene latency study belongs to CIDT’s **awareness** track. It is separate from the immediate [CIDT-Bench](cidt-bench.md) research program and has not yet measured complete end-to-end transition timing.
 **Proposed evaluation** · The team has not yet run the end-to-end experiment.
 
 This proposed study asks whether an operator can tell what changed, where it changed and how old the evidence is. The unit of analysis is one independently observed transition on one identified asset.

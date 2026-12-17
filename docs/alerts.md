@@ -1,4 +1,6 @@
 # Alerts and blind spots
+
+The alert results below describe the original primary path; comparable secondary alert coverage has not been verified. No verified inbox receipt should be inferred from rule behavior or a successful writer batch.
 The December review found 25 low-space alerts across 13 servers. Twelve root filesystems were counted twice. A separate set of 23 device errors came from NFSv4 mounts. This led to separate rules for local capacity and remote mount errors.
 
 ## Notification policy

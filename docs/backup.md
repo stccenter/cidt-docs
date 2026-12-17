@@ -1,8 +1,11 @@
 # Backups and recovery
-At 03:17 Eastern each day R002U10 (`10.192.20.22`) is scheduled to pull a full logical copy of `cidt_db` from [Zifu’s Windows workstation](workstation.md) at `129.174.112.149:5432`. Both hosts can fail separately. Keeping a second copy gives the project a recovery path if the workstation loses its data.
 
-## Where to check on R002U10
-The schedule is in `/etc/cron.d/cidt-backup`. It runs `/root/cidt-ops/backup.py` and appends output to `/root/cidt-ops/backup.log`. Look in `/var/backups/cidt/` for completed `.dump` files and their `.sha256` checksums. A `.partial` file is an unfinished attempt. Compare the latest completed file with `cidt_backup_success_seconds`. The first isolated restore is recorded in `/root/cidt-ops/verify.log`.
+The restore records below are historical database checks. As of the latest December 17 check, coverage of the new secondary history in the post-activation dump remains **unverified**, not failed. The separate archive preservation work passed all 25 isolated archive restores.
+At 03:17 Eastern each day the collector host (`[address withheld]`) is scheduled to pull a full logical copy of `cidt_db` from [Zifu’s Windows workstation](workstation.md) at `[address withheld]`. Both hosts can fail separately. Keeping a second copy gives the project a recovery path if the workstation loses its data.
+
+## Backup verification
+
+Use the private operator runbook for schedules, service paths and logs. Check that the dump completed, that its checksum accompanies it, and that its catalog includes the expected schema and data. Those checks do not themselves prove that a restore works.
 
 ## What was tested
 On December 5 the first manually initiated archive was about 565 MiB. We validated its checksum and archive contents and restored it into an isolated PostgreSQL 18 instance. Row counts matched all [five tables](database.md) at the source cutoff. We shut down and removed the test instance.

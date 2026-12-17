@@ -1,46 +1,38 @@
-# CIDT-Agent: reference harness and local prototype
+# CIDT-Agent: independent reference harness
 
-A December 17, 2026 workstation test demonstrated a local chat interface that selected a fleet-health tool and returned a summary. This was an experimental proof of concept, not a public service or a formal benchmark.
+CIDT-Agent v0.2 is the current frozen reference harness for infrastructure investigations. It is a local research implementation, not a production automation service. It is distinct from [CIDT-Bench](cidt-bench.md), which evaluates agents against frozen evidence.
 
 ## Architecture
-
-```text
-Operator
-   |
-   v
-Open WebUI
-   |                         |
-   v                         v
-Local Ollama inference       Local tool gateway
-                             |
-                             v
-                             Restricted telemetry adapter
-                             |
-                             v
-                             Existing CIDT readers
-```
-
-Open WebUI orchestrates both inference and tool execution. When the model requests a tool, the interface calls the local gateway and passes the returned evidence back to the model. The model does not connect to the database directly. The gateway exposes a limited set of telemetry tools and does not provide scene control.
+The independent harness orchestrates a local Ollama model and a restricted telemetry gateway. The model does not connect to PostgreSQL directly. The operator's completed December 17 permissions audit reported a dedicated read-only role, read-only transactions and no discovered writable objects or privileged role transitions in scope. The original geographic scene control and collectors are not part of this gateway.
 
 ## Scope and verification
+The six allowed tools are `get_fleet_health`, `get_active_alerts`, `resolve_node`, `get_node_live_telemetry`, `get_metric_trend` and `get_fleet_metric_trend`. They read the original primary-only telemetry, not the new production-wide view. The frozen offline benchmark reuses their interfaces against a separate two-source dataset.
 
-The walkthrough used Qwen3.5-4B on the workstation. It confirmed that the chat interface could complete a tool call and produce a fleet-health summary. The existing CIDT readers and scene integrations were left unchanged. Local inference and gateway software run in separate environments. Authorized operators should follow the internal runbook for startup and access checks; the service is not exposed publicly.
-
-The prototype reads the original primary dataset. The [secondary ingestion writer](telemetry-preservation.md#secondary-history-and-continuous-collection) is independent, and the agent has not been switched to the combined dataset.
+| Tool lineage | Count |
+| --- | ---: |
+| Published ASSIP experiment | 19 |
+| Earlier runtime revision | 21 |
+| Later MCP server | 23 |
+| Restricted reference harness | 6 |
 
 ## What the test did not establish
-
-The model sometimes confused scrape failure with a confirmed outage or reported inferred units as fact. It needed clearer distinctions between collection time and measurement freshness, between high utilization and an actual problem, and between primary-source coverage and the full CIDT inventory. These were qualitative observations from one interaction. The effective extended context and simultaneous GPU use with Omniverse still need testing. Gateway tool restrictions alone do not establish database-level isolation.
-
+Successful tool calls do not prove correct diagnosis, complete permission isolation outside the audited role, or simultaneous model and scene capacity under load. A failed scrape does not establish a machine outage.
 
 ## Independent reference harness
-
-**v0.1, workstation verification.** The project team reported a successful local run through an independent read-only harness, separate from Open WebUI. The subsequent exploratory investigations surfaced two distinct issues: an answer cut off by the generation limit was marked complete, and a later request was blocked by the harness's preflight budget check. The latter did not establish that the model itself ran out of context. Execution and answer correctness are separate.
-
-**v0.2, offline development.** A separate research branch checks output termination, reserves space for the answer, and can make one bounded final attempt without additional tool calls. It also tests a compact representation that retains evidence. These development checks used simulated model responses. Neither version changes the production telemetry pipeline.
+Frozen **v0.1**: `ee887c657747e0f9471ab18d09796877eeeced66`. Frozen **v0.2**: `de99e53d133f6fbc1b4d23ade91da8832f9a9655`. v0.1 used a 1,024-token generation cap and a preflight byte estimate. v0.2 defaults to 2,048 generation tokens at the same 8,192 context, uses provider-informed estimates, preserves evidence through reversible compression, and allows one bounded tool-free recovery attempt when it fits. It preserves partial answers and records estimates, receipts and termination in private structured traces. The estimate is not exact tokenization.
 
 ### v0.2 workstation verification
+The project team verified an effective **8,192-token** context and **100% GPU offloading** locally. In six exploratory investigations per revision:
 
-The project team verified v0.2 on the workstation and froze the tested revision. In six exploratory investigations using the same context setting, the number of apparently complete answers was 6 of 6, versus 4 of 6 for v0.1. The v0.2 runs had no truncated answers or requests rejected by the context guard. The number of tool calls was 9, versus 17 in the earlier runs. Two answers still showed evidence interpretation problems: contradictory alert values and an unsupported inference about independent machine-state tracking.
+| Measure | v0.1 | v0.2 |
+| --- | ---: | ---: |
+| Apparently complete answers | 4/6 | 6/6 |
+| Tool calls | 17 | 9 |
+| Recorded model time | 76.390 s | 72.813 s |
+| Recorded tool time | 3.327 s | 2.359 s |
+| Sum of recorded model and tool events | 79.717 s | 75.172 s |
 
-These are execution observations, not independently graded reasoning results or statistically validated improvements. A separate research design proposes controlled replay and comparison of predefined tools, restricted direct queries, and hybrid access. The new capabilities have not been implemented.
+The sums exclude uninstrumented runtime; two v0.1 runs stopped early. They are not wall-clock performance or a controlled speed comparison. v0.2 produced contradictory alert values in one answer and inferred independent node-state tracking without evidence in another. Reasoning accuracy was not independently graded. These investigations are not results from CIDT-Bench.
+
+## Earlier Open WebUI prototype
+On December 17 the local conversational prototype called a fleet-health tool using Ollama and the restricted gateway. Open WebUI orchestrated the conversation, model and tool calls. Its configured 16K context was a preset, not a verified effective baseline context. Keep the prototype results separate from the independent reference-harness runs.

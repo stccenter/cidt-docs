@@ -1,17 +1,10 @@
 # Collection jobs
-**R002U10 (`10.192.20.22`, or “.22”) runs both CIDT collection scripts.** Every five minutes, root's cron schedule starts two Python processes on this Linux server. They read Prometheus on the same machine and write to `cidt_db` on [Zifu’s Windows workstation](workstation.md) in Research Hall 255B.
 
-If the database stops updating, start on **.22**. Opening Omniverse or reconnecting Chrome Remote Desktop does not start either job.
+The original primary metrics and alert jobs are separate five-minute writers. An independent five-minute secondary writer records observations for approved additional addresses and preserves a separate history. The original and expanded readers remain distinct. Opening Omniverse does not start any collector.
 
 ## Where to look on .22
-| Job | Python script | Execution log |
-| --- | --- | --- |
-| Metrics | `/root/cidt_etl.py` | `/var/log/cidt/cidt_etl.log` |
-| Alerts | `/root/cidt_alerts_etl.py` | `/var/log/cidt/cidt_alerts_etl.log` |
 
-Both entries use `*/5 * * * *` and `/root/anaconda3/bin/python3`. They run at minutes 00, 05, 10 and so on. Each run opens its own database connection and commits independently. One job can fail while the other succeeds.
-
-The scripts query `http://localhost:9090/api/v1/query`. Here, `localhost` means R002U10. The destination is PostgreSQL at `129.174.112.149:5432`. The active workstation checkout at `D:\DCDT\cidt` contains readers and experiments. Editing that checkout does not update the scripts cron runs on .22.
+The primary metrics and alerts jobs commit independently; one may fail while the other succeeds. The secondary path has its own schedule, watchdog and append-only poll history. Compare freshness and completeness for each writer separately. Authorized operators should use the private runbook for service, log and database locations. Do not manually rerun a production job merely to diagnose a missing batch.
 
 ## Follow a metrics batch
 1. Prometheus tries to scrape each configured endpoint every ten seconds. The metrics job asks for the latest `up` value and separate CPU, memory, disk, load, network and uptime measurements.
@@ -33,41 +26,8 @@ The alerts script reads Prometheus's `ALERTS` series and appends pending and fir
 Repeated snapshots can describe one continuing incident. For recent activity, check `alert_snapshots`. The separate `alert_history` import ended June 5 in the audited database. [Alertmanager](alerts.md) handles email separately.
 
 ## Check a suspected outage
-Start with these read-only checks in an authorized shell on R002U10. Avoid running the scripts by hand during diagnosis. An extra run can append an extra batch.
 
-```bash
-systemctl is-active crond prometheus-test node_exporter
-crontab -l -u root | grep -E 'cidt(_alerts)?_etl[.]py'
-tail -n 25 /var/log/cidt/cidt_etl.log
-tail -n 15 /var/log/cidt/cidt_alerts_etl.log
-curl -fsS http://localhost:9090/-/ready
-curl -fsS http://localhost:9100/metrics | grep '^cidt_etl_success_seconds'
-```
-
-Expect two success timestamps in Unix seconds. In Prometheus, query `time() - cidt_etl_success_seconds` to see the age of each in seconds. A missing series needs investigation even when the other job is fresh. The [freshness rules](alerts.md) check each pipeline separately.
-
-Run this in `psql` connected to `cidt_db` to compare the last five metrics batches. The collector assigns UTC timestamps before commit.
-
-```sql
-SELECT "timestamp" AS batch_utc, count(*) AS rows,
-       count(DISTINCT ip) AS targets,
-       count(*) FILTER (WHERE up = 1) AS reachable
-FROM server_metrics_history
-WHERE "timestamp" >= (now() AT TIME ZONE 'UTC') - interval '1 hour'
-GROUP BY "timestamp"
-ORDER BY "timestamp" DESC
-LIMIT 5;
-```
-
-| What you observe | Where to look next |
-| --- | --- |
-| Both logs stop advancing | Check the cron service and both schedule entries on .22. |
-| Both jobs report database connection errors | Check the workstation, PostgreSQL service and database logs. Local scrapes may still be healthy. |
-| Only one job falls behind | Check that script's log and its Prometheus query results. |
-| One asset looks stale despite fresh batches | Check its row timestamp and whether its IP still appears in the target list. |
-| PostgreSQL is current but the scene is stale | Trace the [Omniverse reader and asset mapping](scene.md). |
-
-Neither writer automatically backfills missed intervals. The [September incident](gap.md) shows how a running schedule can coexist with an 18-day database gap.
+First check the freshness and coverage of upstream scrapes, then align database batch and commit times. Compare primary metrics and alerts independently, and inspect secondary collection as a separate path. A successful empty alert poll is different from a missing batch. The workstation display is a further independent check. Use the access-controlled runbook for live procedures; a failed scrape does not establish a host outage.
 
 ### Gaps in metric collection
 On December 12 we found four intervals longer than 15 minutes between successive timestamps in `server_metrics_history`. The times below include the usual five minutes between batches.
@@ -84,7 +44,7 @@ This check finds periods when no target has a row. To check one missing machine,
 Two shorter gaps affected both metrics and alert snapshots. PostgreSQL had no batch at 04:05 UTC on November 20 or 16:40 UTC on December 10. At both times Prometheus had an `up` sample less than ten seconds old for each of the 176 targets. Of those targets, 112 responded in November and 113 in December. The records do not explain why the batches were missing.
 
 ## Other jobs on the same host
-- `/home/prometheus/etl/test1.py` exports a CSV every minute. Its log is `/var/log/etl.log`. Cleanup runs every five minutes and removes CSVs older than five minutes. The downstream consumer is still unknown.
+- `/home/prometheus/etl/test1.py` exports a CSV every minute. Its log is `[operator path withheld]`. Cleanup runs every five minutes and removes CSVs older than five minutes. The downstream consumer is still unknown.
 - `/usr/local/bin/system_metrics.sh` refreshes hardware information for Node Exporter every five minutes.
 - The [nightly backup](backup.md) reads the database back to .22. It runs independently of the two writers.
 
@@ -106,3 +66,7 @@ LIMIT 1;
 ```
 
 The first observed scheduled batch after deployment was **December 7, 23:45:01.394159 EST** (`2026-12-08 04:45:01.394159` UTC). The query returned `record_count = 46` and `stored_rows = 46`. This verifies the deployed writer on a nonempty poll; zero-alert behavior was tested in isolation.
+
+## Secondary writer and expanded reads
+
+The independent secondary writer commits current and historical observations atomically for approved endpoints. The expanded read-only view masks stale input, retains source attribution and preserves the primary entry for confirmed overlaps. The existing secondary pilot remains represented once in current state. See [secondary collection checks](telemetry-preservation.md#secondary-history-and-continuous-collection).

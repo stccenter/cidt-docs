@@ -2,7 +2,8 @@
 PostgreSQL holds CIDT's processed history. It can preserve a record after Prometheus expires the corresponding raw measurement.
 
 ## Where the database lives
-PostgreSQL 18.4 runs on [Zifu’s Windows workstation](workstation.md), `DESKTOP-RBVO7LD` in Research Hall 255B. This PC has 64 GB of RAM and also runs Omniverse. The [collectors on .22](pipeline.md) write to `cidt_db` at `129.174.112.149:5432`. The 2 TB volume labeled Extreme SSD holds the live database. Its data directory is `F:\cidt` and PostgreSQL writes logs to `F:\cidt\log`. The nightly copy lives on .22. For a missing batch, compare the Windows log with the collector log using the same time zone.
+
+The workstation database receives scheduled writes from the primary metrics and alerts jobs and the independent secondary writer. The Omniverse reader still uses its original path. Backup storage is independent of the workstation. Endpoint, account and filesystem details belong in the private runbook.
 
 ## Original five tables
 | Table | Purpose | Dec 5 restore | Dec 12 check |
@@ -34,3 +35,15 @@ Prometheus saw the controller about 42 seconds after boot. The five-minute colle
 ## Alert batch metadata
 
 The December 7 migration adds `alert_collection_batches(captured_at, record_count)`. Each successful poll has a row even when no alerts are returned. `cidt_latest_alert_batch` is a view selecting the newest explicit batch or legacy snapshot timestamp. Neither object changes the historical row counts listed above. New nightly full-database dumps include the batch metadata; the older five-table restore did not test this addition.
+
+## Secondary schema and expanded view
+
+| Object | Purpose |
+| --- | --- |
+| Secondary current | Latest available approved secondary observation; the existing pilot is not duplicated. |
+| Secondary history | Append-only observations keyed by poll slot and monitored address; failures and unknowns are retained explicitly. |
+| Address registry | Approved addresses, overlap reconciliation and provisional or verified identity status. |
+| Poll state | Records progress and lets the writer avoid duplicate committed polls. |
+| Expanded read-only view | Combines 176 primary and 80 additional secondary addresses without replacing primary records or merging historical tables. |
+
+Keep scrape sample time, query evaluation, stored poll slot and record availability separate. CPU rates describe an input window rather than an instantaneous raw sample. The expanded read view masks aged values; absence and a failed scrape are distinct. The [offline benchmark](cidt-bench.md) applies separate frozen cutoffs instead of reading the live view. Post-activation backup coverage has not been verified.

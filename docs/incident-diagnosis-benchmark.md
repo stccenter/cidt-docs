@@ -1,5 +1,7 @@
 # Incident diagnosis benchmark
 
+This page preserves the **December 15 synthetic incident experiments** and their handoff to the later [CIDT-Bench v0.1 program](cidt-bench.md). Do not combine these scores with the new development set or the earlier ASSIP benchmark.
+
 *Research field note, December 15, 2026. Offline development, not a production rollout.*
 
 Can an agent distinguish a failed Prometheus scrape, an archive batch that is not visible, and an application that is actually impaired? These are different measurements. A green dashboard is not proof that a particular machine is healthy. A gap in the archive is not proof that the application failed.

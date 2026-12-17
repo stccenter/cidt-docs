@@ -1,46 +1,29 @@
 # Architecture
-R002U10 (`10.192.20.22`, or .22) initiates the [collection jobs](pipeline.md) and the [nightly backup](backup.md). It writes observations to [Zifu’s Windows workstation](workstation.md) and pulls a database copy back each night.
 
-**Machines** → Prometheus → Python collectors → PostgreSQL → Omniverse
+CIDT separates the collectors, stored observations, research agents and 3D display. A backup travels in the opposite direction from the live writes.
+
+**Machines** → Prometheus → collection jobs → PostgreSQL → Omniverse
 
 ## What runs where
-| Location | Responsibilities |
+| Layer | Responsibilities |
 | --- | --- |
-| Monitored machines | Export operating system measurements |
-| R002U10 (.22) | `prometheus-test.service` on 9090, Alertmanager on 9093, Node Exporter on 9100, both Python writers and backup storage |
-| `DESKTOP-RBVO7LD` in Research Hall 255B | 64 GB RAM, 2 TB Extreme SSD volume (F:), PostgreSQL 18.4 at `129.174.112.149:5432`, Omniverse and STC checkout at `D:\DCDT\cidt` (active bridge and daemon verified December 7; original retained at `D:\DCDT\victor_code`) |
-| Scene integration | Map inventory identities to USD objects and update their appearance |
+| Monitored endpoints | Export operating system observations; a scrape describes reachability from a collector. |
+| Primary Prometheus path | Independent collection; existing metrics and alert writers each commit on a five-minute schedule. |
+| Secondary Prometheus path | Independent collection; an additive writer records approved secondary observations every five minutes without changing primary writes. |
+| PostgreSQL workstation | Stores original tables and separate secondary current/history, address registry and poll state. An expanded read-only view joins the two inventories. |
+| Omniverse Scene | Original reader and mapping chain; 106 mapped nodes, not the full database address scope. |
 
 ## How we verified the direction
-A search on the workstation found several database readers. The scheduled writer appeared in root's cron table on the monitoring server. Its code queried local Prometheus and opened PostgreSQL on the workstation. A read-only database session confirmed both connection addresses. A full backup and restore tested the return data path.
+Scheduled-writer review, read-only database checks and an isolated restore established the original data flow. A December 17 canary and first automatic batch verified the expanded path; [longer checks remain pending](telemetry-preservation.md#secondary-history-and-continuous-collection).
 
 ## Local conversational path
-
-[CIDT-Agent](cidt-agent.md) is a separate, local-only interface. Open WebUI orchestrates Ollama inference and tool calls through a local gateway to a limited set of telemetry functions. The current tools query the primary dataset; the independent [expanded secondary writer](telemetry-preservation.md#secondary-history-and-continuous-collection) does not change what the agent sees.
+The current [CIDT-Agent reference](cidt-agent.md) runs locally through Ollama and a restricted gateway to six primary-only read tools. The earlier Open WebUI prototype was another orchestrator for local model and tool calls. [CIDT-Bench](cidt-bench.md) is different: its six offline tools read a frozen two-source dataset, not the production database.
 
 ## Failure boundaries
-The collector can run without an interactive remote desktop session. The workstation still has to accept database connections. If it stops, Prometheus can retain local samples while PostgreSQL and the scene fall behind. No automatic replay currently closes that gap.
-
-A total loss of the monitoring host also disables its own alerts. An independent observer remains an open requirement.
+Collector schedules do not depend on interactive remote desktop. If the workstation cannot accept database writes, the independent sources can still retain samples while the archive and display fall behind. No automatic replay has been verified across that gap. Collector self-monitoring does not replace an independent observer, and an alert rule is not proof of email delivery.
 
 ## Current operating picture
-
-The live path is **exporters → Prometheus on .22 → two five-minute collectors → PostgreSQL on Windows → status daemon → Kit bridge → mapped LED meshes**. The daemon polls every 15 seconds after each completed cycle. Its updates cannot make the five-minute input more recent. The bridge and daemon currently require manual startup.
-
-MCP is a separate interface for assistant queries and scene actions. It is not required for automatic LED updates. Historical replay, forecasting and log-classification experiments are separate research paths; they should not be treated as continuously running production services without deployment evidence.
-
-The deployed collector scripts on .22, the CAD assets and the custom Kit application have separate locations; cloning the runtime repository alone has not been shown to recreate the whole installation.
+**256 monitored addresses** in the expanded view: 176 primary plus 80 additional secondary. Primary wins confirmed overlaps even when the primary scrape fails. Keep source, observation time, evidence-availability time and state distinct. Inventory addresses do not prove physical identity. The original readers, alert workflows and scene mappings were not migrated.
 
 ## What the handoff still needs
-
-| Gap | What would close it |
-| --- | --- |
-| Reproducible deployment | Record the source revision and deployment procedure for the .22 collectors, Kit app, CAD assets and MCP client/server, including dependencies and configuration variable names. Keep credentials out of tracked files. |
-| Asset identity and coverage | Reconcile the roughly 600-machine facility, 176 monitored targets and 106 mapped nodes; verify rack position and physical identity with an asset owner. |
-| Empty alert batches | The explicit-batch schema and collector patch are installed and isolated PostgreSQL tests passed. The updated workstation reader ran successfully; no empty production poll was forced. |
-| Source-age failure | Expired input was tested in isolation on December 8; the lights changed and the original scene restored. A real upstream outage and full transition latency remain unmeasured. |
-| Timing and correctness | Capture physical event, scrape, database visibility and first correct rendered frame using synchronized clocks, as specified in the study plan. |
-| Recovery and ownership | Name maintainers and escalation contacts; rehearse startup after reboot and application access after a restore, and verify alert-email receipt. |
-| Assistant deployment | Identify the currently used model, client, MCP server command, tool version and permissions. Historical benchmark results do not establish today's active setup. |
-
-Controlled expired-input and reversible MCP scene tests passed on December 8. The project can now plan complete transition measurements and a model-driven evaluation.
+Complete the secondary writer observation and backup coverage checks, verify alert inbox delivery and transport encryption, and validate asset identity and full scene transition timing. Private operator documentation should record deployment procedures, access paths, dependencies, rollback and owners. Public pages describe roles and findings, not live access instructions.

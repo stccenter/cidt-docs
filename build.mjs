@@ -12,7 +12,7 @@ for(const p of pages){
  if(!ids.has(id))throw Error(id)
  return 'href="#'+id+(anchor?'/'+anchor:'')+'"'
  }).replace(/<table>[\s\S]*?<\/table>/g,t=>'<div class="scroll">'+t+'</div>')
- .replace(/<p><strong>Machines<\/strong>.*?Omniverse<\/p>/,'<div class="flow">'+['Machines|OS metrics','Prometheus|10 s scrapes','Python ETL|5 min batches','PostgreSQL|Stored history','Omniverse|Scene update'].map(x=>'<div><b>'+x.split('|')[0]+'</b>'+x.split('|')[1]+'</div>').join('')+'</div>')
+ .replace(/<p><strong>Machines<\/strong>.*?Omniverse<\/p>/,'<div class="flow">'+['Machines|OS metrics','Prometheus|Two sources','Independent writers|5 min batches','PostgreSQL|Stored history','Omniverse|Scene update'].map(x=>'<div><b>'+x.split('|')[0]+'</b>'+x.split('|')[1]+'</div>').join('')+'</div>')
  p.text=raw.replace(/[#*|]/g,'').replace(/\s+/g,' ')
 }
 const fonts = [['inter','Inter','100 900'],['manrope','Manrope','200 800'],['source-code-pro','Source Code Pro','200 900']].map(([id,family,weight])=>{

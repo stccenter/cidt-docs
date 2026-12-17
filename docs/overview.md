@@ -1,22 +1,23 @@
 # Computing Infrastructure Digital Twin
-CIDT connects the machines managed by George Mason University's NSF Spatiotemporal Innovation Center to a 3D model of the data center. Our first research question is simple. **When a machine changes state, how soon can an operator see the right change on the right object?**
+
+CIDT is the **Computing Infrastructure Digital Twin** at George Mason University’s NSF Spatiotemporal Innovation Center. It provides the telemetry, historical archive and mapped 3D environment for several research directions. **[CIDT-Agent](cidt-agent.md)** is the local reference harness; **[CIDT-Bench](cidt-bench.md)** is the current research priority: *Can AI Agents Be System Administrators?*
 
 ![Seven racks rendered from the CIDT USD scene in a dark studio](assets/cad-scene-studio.png)
 
 *The actual seven-rack USD assembly, rendered with a neutral studio material and simplified fine detail. This illustration shows the model structure; live status appears in the [workstation scene checks](scene.md).*
 
 ## From a machine to its twin
-**R002U10 (`10.192.20.22`, or .22) runs Prometheus and both [collection jobs](pipeline.md).** Every five minutes those jobs send observations to PostgreSQL on [Zifu’s Windows workstation](workstation.md) in Research Hall 255B. This 64 GB PC runs NVIDIA Omniverse and stores PostgreSQL data on the 2 TB F: volume.
 
-**Machines** → Prometheus → Python collectors → PostgreSQL → Omniverse
+**Machines** → Prometheus → collection jobs → PostgreSQL → Omniverse
 
-A response from a metrics endpoint tells us the endpoint is reachable. A row in a database tells us a collector saved an observation. To establish what an operator saw, we still need a timestamped observation of the scene.
+The expanded production database covers **176 primary and 80 additional secondary addresses**. That is **256 distinct monitored addresses**, not 256 verified machines. Independent Prometheus collection paths preserve source and timing. The original operational readers and the existing **106 mapped scene nodes** were not expanded by this deployment. [Architecture](architecture.md) explains which paths read which data.
 
 ## Where to start
-- [Try the local CIDT-Agent workflow](cidt-agent.md) for the December 17 conversational proof of concept and its primary-only coverage.
-- [Explore CIDT research](publications.md) by Yahya Masri, Emily Ma, Victor Cao and their collaborators.
-- [Read about the 18-day gap](gap.md) to see how the twin can lose sight of the entire inventory.
-- [Review the proposed study](study.md) for the next experiment and its limits.
+
+- [CIDT-Bench](cidt-bench.md): frozen replay, independent grading and the next research questions.
+- [CIDT-Agent](cidt-agent.md): the frozen local reference harness and earlier conversational prototype.
+- [Broader research](publications.md): awareness, prediction and simulation, including the separate [scene-latency study](study.md).
+- [Collection-gap record](gap.md): why available upstream samples do not prove the archive received them.
 
 ## What we know
 These are dated observations from December 5–12, 2026. This documentation does not poll the live system.

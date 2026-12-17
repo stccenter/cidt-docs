@@ -1,65 +1,38 @@
 # Zifu’s Windows workstation
-**DESKTOP-RBVO7LD** is the physical PC in George Mason University’s Research Hall, room 255B, that the team calls **Zifu’s remote desktop**. It hosts the live CIDT database and runs NVIDIA Omniverse. Team members use Chrome Remote Desktop to operate the PC remotely.
+The shared Windows workstation hosts the CIDT PostgreSQL database and Omniverse display. Access and deployment procedures are private.
 
 ## Local CIDT-Agent interface
 
 See the [CIDT-Agent](cidt-agent.md) overview for the December 17 local conversational test. Use the internal operator runbook for startup.
 
 ## Quick guide: open Omniverse
-On Zifu's Windows desktop, open **Command Prompt as administrator** and run:
 
-```cmd
-cd /d C:\Users\Omniverse\Documents\kit-app-template
-_build\windows-x86_64\release\stc.datacenter.kit.bat
-```
-
-Once My Data Center loads, choose **File → Recent** and select the top entry if it is the intended scene. Recent-file order can change. For the scene used in this project, choose `D:\DCDT\CAD_files\NamedScene_v4.usd`; if it is not listed, use **File → Open** and browse to that path.
-
-Start the bridge and daemon using the [live startup sequence](scene.md). Recovery checkpoints are recorded below.
+Use the private operator runbook for the approved Kit build, scene and startup sequence. Verify the scene, bridge and daemon separately; a visible scene alone does not establish fresh inputs.
 
 ## Quick guide: open cidt_db
-On Zifu's Windows desktop, open **PowerShell** and run:
 
-```powershell
-& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -d cidt_db
-```
-
-Enter the PostgreSQL password when prompted. Successful access on the audited installation looks like:
-
-```text
-psql (18.4)
-输入 "help" 来获取帮助信息.
-cidt_db=#
-```
-
-The prompt language can differ. `cidt_db=#` means psql is connected and ready for SQL. End SQL statements with a semicolon; use `\q` to exit.
-
-If PowerShell hangs, run the equivalent command from **CMD**:
-
-```cmd
-"C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -d cidt_db
-```
+Use authenticated approved access through the private runbook. Check the record and collector timestamps before drawing conclusions about availability.
 
 ## Machine profile
 | Item | December 5, 2026 inventory |
 | --- | --- |
-| Computer name | `DESKTOP-RBVO7LD` in Windows event logs |
+| Computer name | `the Windows workstation` in Windows event logs |
 | Physical memory | 64 GB RAM, confirmed in Task Manager; 2400 MT/s, four of four slots occupied |
 | Windows build | `10.0.26100.4652` reported by CMD |
-| Database endpoint | `129.174.112.149:5432` |
+| Database endpoint | `[address withheld]` |
 | Database | PostgreSQL 18.4, 64-bit Windows, database `cidt_db` |
 | Database size | PostgreSQL reported 2,880 MB during the audit |
-| Monitoring host | R002U10 (`10.192.20.22`), which initiates writes and backups |
+| Monitoring host | the collector host (`[address withheld]`), which initiates writes and backups |
 
-Remote desktop access, database connectivity and Omniverse rendering are separate checks. Closing a remote session does not stop the scheduled [collection jobs](pipeline.md) on R002U10. Shutting down this PC makes the database unavailable to those jobs.
+Remote desktop access, database connectivity and Omniverse rendering are separate checks. Closing a remote session does not stop the scheduled [collection jobs](pipeline.md) on the collector host. Shutting down this PC makes the database unavailable to those jobs.
 
 ## Which drive holds what?
 | Volume | Verified locations |
 | --- | --- |
-| `C:` | Disk 1, SATA SSD. PostgreSQL command-line client at `C:\Program Files\PostgreSQL\18\bin\psql.exe` |
-| `D:` | Disk 2, SATA SSD. Project files under `D:\DCDT`, including `victor_code`, `omniverse_simulation.py`, CAD files and Blender materials |
+| `C:` | Disk 1, SATA SSD. PostgreSQL command-line client at `[operator path withheld]` |
+| `D:` | Disk 2, SATA SSD. Project files under `[operator path withheld]`, including `victor_code`, `omniverse_simulation.py`, CAD files and Blender materials |
 | `E:` | Disk 0, SATA HDD; CIDT use not established |
-| `F:` | Disk 3, USB-connected Extreme SSD. Live PostgreSQL data under `F:\cidt` and server logs in `F:\cidt\log` |
+| `F:` | Disk 3, USB-connected Extreme SSD. Live PostgreSQL data under `[operator path withheld]` and server logs in `[operator path withheld]` |
 
 The PostgreSQL installation and its data live on different volumes. If the client opens but the database does not start, check whether Windows still sees `F:` and whether PostgreSQL can access its data directory. Preserve the existing directory during diagnosis.
 
@@ -76,7 +49,7 @@ PostgreSQL rejected connections during recovery. The timing makes memory pressur
 ## Where to check first
 1. **Database history looks stale.** Compare the [latest five batches](pipeline.md) with the collector logs on .22. Check Windows PostgreSQL logs for the same time window. The collector uses UTC and the September logs use EDT.
 2. **The scene looks stale but rows are fresh.** Check the running [Omniverse reader and scene mapping](scene.md). The checkout on D: alone does not identify the active script.
-3. **The live volume is missing.** The [nightly logical backups](backup.md) live on .22 under `/var/backups/cidt/`. WAL archiving was off. A logical backup can restore data only through its snapshot time.
+3. **The live volume is missing.** The [nightly logical backups](backup.md) live on .22 under `[operator path withheld]`. WAL archiving was off. A logical backup can restore data only through its snapshot time.
 
 To confirm the active server and storage paths after a migration, run these read-only checks in `psql` connected to `cidt_db`.
 
@@ -88,10 +61,10 @@ SHOW logging_collector;
 SHOW archive_mode;
 ```
 
-On December 5, the logging collector was on and the log directory was `log`, relative to `F:\cidt`. The directory contained 201 log files, including the September and October incident records.
+On December 5, the logging collector was on and the log directory was `log`, relative to `[operator path withheld]`. The directory contained 201 log files, including the September and October incident records.
 
 ## December 5: Omniverse freeze and memory investigation
-Late on December 5, Yahya observed `kit.exe` become unresponsive. A process memory dump was successfully created at `C:\Users\OMNIVE~1\AppData\Local\Temp\kit.DMP` on the workstation before Kit was closed. The dump remains private and has not been analyzed.
+Late on December 5, Yahya observed `kit.exe` become unresponsive. A process memory dump was successfully created at `[operator path withheld]` on the workstation before Kit was closed. The dump remains private and has not been analyzed.
 
 | Observation | Before closing Kit | After closing Kit |
 | --- | --- | --- |
@@ -136,13 +109,11 @@ The Windows Installer service was running as PID 3507480 and reported not stoppa
 Chrome downloads repeatedly remained in the finalizing state; downloading with `curl.exe` completed. Standard PowerShell launches and some process/service commands also hung, while `sc`, `wevtutil`, `typeperf`, and Windows Script Host queries worked. Their common cause has not been established.
 
 ### How PoolMon was obtained
-The WDK installer completed a download-only layout at `C:\Users\Omniverse\Downloads\WDK-offline`. Read-only MSI File-table queries revealed internal CAB filenames; the selected PoolMon file was extracted with `expand.exe`, without installing WDK or interrupting Windows Installer. The executable at `C:\Users\Omniverse\Downloads\PoolMon\poolmon.exe` was 67,928 bytes. Running it as administrator with `/b` displayed allocations sorted by bytes.
+The WDK installer completed a download-only layout at `[operator path withheld]`. Read-only MSI File-table queries revealed internal CAB filenames; the selected PoolMon file was extracted with `expand.exe`, without installing WDK or interrupting Windows Installer. The executable at `[operator path withheld]` was 67,928 bytes. Running it as administrator with `/b` displayed allocations sorted by bytes.
 
 The process comparison used this read-only counter capture:
 
-```cmd
-typeperf "\Process(*)\Handle Count" "\Process(*)\Thread Count" "\Process(*)\ID Process" -sc 1 -f CSV -o "%USERPROFILE%\Downloads\cidt-process-counts.csv"
-```
+Operator command or raw diagnostic output omitted from the public copy.
 
 The latest directory listing reported **4,719,349,760 bytes free on C:**, about 4.40 GiB. This is separate from the mostly empty F: database volume. Avoid treating F: free space as evidence that the Windows system drive has ample room.
 
@@ -150,12 +121,12 @@ The latest directory listing reported **4,719,349,760 bytes free on C:**, about 
 Yahya restarted the workstation on December 7. Compare later pool and handle counts with the recovery baseline below; no permanent fix has been validated.
 
 ### December 6, 17:54 EST: database and backup recheck
-A read-only SSH audit from R002U10 confirmed a live PostgreSQL connection to `cidt_db` at `129.174.112.149`, with client address `10.192.20.22`. The latest current and history timestamp was `2026-12-06 22:50:01.956235` UTC (17:50 EST), consistent with the five-minute schedule. All 176 current rows shared that timestamp: 113 endpoints reachable, 63 unreachable. The last six history batches, from 17:25 through 17:50 EST, each held 176 rows and 176 distinct IPs. The latest metrics and alert success markers were at about 17:50 EST; the alert log reported 46 records per recent run. Cron, Prometheus and Node Exporter were active.
+A read-only SSH audit from the collector host confirmed a live PostgreSQL connection to `cidt_db` at `[address withheld]`, with client address `[address withheld]`. The latest current and history timestamp was `2026-12-06 22:50:01.956235` UTC (17:50 EST), consistent with the five-minute schedule. All 176 current rows shared that timestamp: 113 endpoints reachable, 63 unreachable. The last six history batches, from 17:25 through 17:50 EST, each held 176 rows and 176 distinct IPs. The latest metrics and alert success markers were at about 17:50 EST; the alert log reported 46 records per recent run. Cron, Prometheus and Node Exporter were active.
 
 The December 6 backup started at 03:17:01 EST and completed at 03:18:55. Its 595,428,808-byte archive passed SHA-256 verification and a complete `pg_restore --file=/dev/null` decode. This validates archive readability, not an actual database restore; the earlier December 5 manual archive remains the one tested by restoring into an isolated database. The December 6 snapshot precedes this check by about 14 hours 37 minutes. No extra backup, restart or service change was performed during this recheck. The Windows memory problem remains unresolved despite healthy collection at this observation time.
 
 ## December 7: recovery after an in-person restart
-Yahya physically restarted Zifu's Windows workstation in Research Hall 255B. He did not restart R002U10 (10.192.20.22) and had no access to that host during this visit. These findings come from his on-site checks. Local times are EST (UTC−05:00); PostgreSQL timestamps are UTC.
+Yahya physically restarted Zifu's Windows workstation in the workstation site. He did not restart the collector host ([address withheld]) and had no access to that host during this visit. These findings come from his on-site checks. Local times are EST (UTC−05:00); PostgreSQL timestamps are UTC.
 
 | Local time (EST) | UTC | Observation |
 | --- | --- | --- |
@@ -181,29 +152,27 @@ Metrics returned `2026-12-07 16:45:02.225315` UTC; alerts returned `2026-12-07 1
 - **The counters have different scopes.** About 96,000 handles at 13:10 is a system-wide total. About 4.62 million before reboot belonged to one suspect process. Neither proves every handle was a thread handle; PoolMon allocations are a different measure.
 - **Scene checks followed in the evening.** Remote access and bridge update responses were later confirmed. A single-node database/material check and watchdog expiry/recovery were subsequently verified; see [scene checks](scene.md).
 - **The root cause remains open.** Rebooting relieved symptoms. It does not prove Windows Update, Omniverse, a driver or another component caused the buildup, or that it cannot recur. Compare later pool and handle readings with this baseline.
-- **The controller outage is separate.** This Windows restart and these PostgreSQL checks provide no new evidence about the earlier 129.174.21.66 OpenStack controller outage.
+- **The controller outage is separate.** This Windows restart and these PostgreSQL checks provide no new evidence about the earlier [address withheld] OpenStack controller outage.
 
 Remaining checks include physical asset identity, database-age expiry on the workstation and continued memory comparisons.
 
 ### December 7, 17:54–17:58 EST: remote follow-up
 Yahya supplied Task Manager screenshots from his Remote Desktop session at home, confirming that remote access worked after reboot. At 17:54 EST the Memory tab showed 867 MB non-paged pool, 55.0 GB available RAM and 10.1 / 90.9 GB committed. The pool was higher than the morning's 263–428 MB readings, but still far below the pre-reboot 18.6 GB. These sparse samples do not establish a recurring leak. Omniverse was not visible in the supplied process-list portion; that alone is not a complete process check.
 
-A read-only SSH audit of R002U10 at about 17:55 EST verified:
+A read-only SSH audit of the collector host at about 17:55 EST verified:
 
 - **All sampled collection intervals were present.** From 11:35 through 17:55 EST, all 77 five-minute buckets contained one metrics batch with 176 rows and 176 distinct IPs. This verifies row coverage, not the validity of every metric field.
-- **Both feeds remained fresh.** Current metrics shared timestamp `2026-12-07 22:55:01.777390` UTC; the newest alert snapshot was `2026-12-07 22:55:01.744492` UTC. The database connection came from 10.192.20.22 to 129.174.112.149. Prometheus reported 113 of 176 scrape targets up, matching the current-table counts. Cron, Prometheus and Node Exporter were active.
+- **Both feeds remained fresh.** Metrics and alert observations advanced during the December 7 follow-up, and primary scrape counts matched the database.
 - **The latest backup was readable.** The 598,820,562-byte December 7 archive completed at 03:18:56 EST, before the workstation restart. Its SHA-256 check and complete pg_restore decode passed. It was not restored into a database during this audit and is not a post-restart snapshot.
-- **The bridge was unreachable from .22.** TCP checks to port 8811 on both 129.174.112.149 and 100.69.92.1 timed out. Windows SSH port 22 also timed out. These results cannot distinguish a missing listener from routing or firewall restrictions. The bridge later accepted local daemon updates; see [scene checks](scene.md).
-- **Other servers still had critical storage alerts.** Prometheus reported FilesystemReadOnly on 10.192.20.106, and DiskSpaceCritical on 129.174.21.88 and 10.192.20.21. These are separate from workstation recovery; no remediation was attempted.
+- **The bridge was unreachable from .22.** TCP checks to port 8811 on both [address withheld] and [address withheld] timed out. Windows SSH port 22 also timed out. These results cannot distinguish a missing listener from routing or firewall restrictions. The bridge later accepted local daemon updates; see [scene checks](scene.md).
+- **Other servers still had critical storage alerts.** The audit found read-only filesystem and disk-space alerts unrelated to workstation recovery. No remediation was attempted.
 
 No service, database or monitoring configuration was changed during this audit.
 
 ### December 7, 19:00 EST: memory with live scene updates
 With Omniverse and the status daemon running, Yahya captured these Windows performance counters at 19:00:13.771 EST:
 
-```powershell
-typeperf "\Memory\Pool Nonpaged Bytes" "\Memory\Available MBytes" "\Memory\Committed Bytes" -sc 1
-```
+Operator command or raw diagnostic output omitted from the public copy.
 
 | Counter | Raw value | Converted value |
 | --- | ---: | ---: |
@@ -221,9 +190,9 @@ This supports a suspected handle leak associated with the Windows Update host ra
 
 ## December 8: Windows Update restart
 
-Yahya had closed the Chrome Remote Desktop tab earlier, around midnight or 1 a.m., after work on the live asset snapshot. He later went to Research Hall 255B for an unrelated reason and found Zifu's workstation at the Windows sign-in screen. After signing in around 4:30 p.m., he found Omniverse and the open terminals closed. The tab closure was a disconnect; the Windows logs establish that the PC rebooted later that morning.
+Yahya had closed the Chrome Remote Desktop tab earlier, around midnight or 1 a.m., after work on the live asset snapshot. He later went to the workstation site for an unrelated reason and found Zifu's workstation at the Windows sign-in screen. After signing in around 4:30 p.m., he found Omniverse and the open terminals closed. The tab closure was a disconnect; the Windows logs establish that the PC rebooted later that morning.
 
-At **7:29:09 a.m. Eastern**, System event 1074 records `MoUsoCoreWorker.exe` (Windows Update) initiating a planned restart. Windows reported its last boot at **7:29:33 a.m. Eastern**. This is separate from the **December 7, 11:32:03 a.m.** event, which records `StartMenuExperienceHost.exe` initiating a restart on behalf of `DESKTOP-RBVO7LD\Omniverse`, reason “Other (Unplanned),” and aligns with Yahya's in-person restart during the memory investigation. The December 8 event does not name the specific update or explain why it was scheduled at 7:29 a.m.
+At **7:29:09 a.m. Eastern**, System event 1074 records `MoUsoCoreWorker.exe` (Windows Update) initiating a planned restart. Windows reported its last boot at **7:29:33 a.m. Eastern**. This is separate from the **December 7, 11:32:03 a.m.** event, which records `StartMenuExperienceHost.exe` initiating a restart on behalf of `the Windows workstation\Omniverse`, reason “Other (Unplanned),” and aligns with Yahya's in-person restart during the memory investigation. The December 8 event does not name the specific update or explain why it was scheduled at 7:29 a.m.
 
 ### Dec 8 collection audit (checked Dec 9)
 From the workstation's PostgreSQL 18 `psql` session, two read-only queries checked five-minute intervals across the full Eastern calendar day Dec 8 (UTC range `2026-12-08 05:00` through, but not including, `2026-12-09 05:00`). `date_bin` grouped the collector's UTC timestamps into expected five-minute buckets.
@@ -253,20 +222,16 @@ At about **1:42 a.m. Eastern**, Yahya shared a Task Manager screenshot with Omni
 
 This single checkpoint is far below the earlier ~18.6 GB non-paged-pool reading. It does not establish a trend or the cause of the prior buildup. Since the bridge and daemon were not started, the open scene is not evidence of current telemetry reaching the display.
 
-![Task Manager memory with Omniverse and the scene open, before the bridge or daemon was started](assets/task-manager-omniverse-dec9.png)
-
+*Operational screenshot withheld from the public page; dated findings remain below.*
 Windows Update Settings, photographed at about **1:41 a.m.**, showed a restart pending for **2026-12 .NET Framework Security Update (KB5137282)** and an install error `0x8024a217` for **Windows 11, version 25H2**. Update History at that point showed a failed 25H2 installation on Dec 8 with error `0xc190020e`; it also listed the **2026-10 .NET Framework Security Update (KB5127690)** as successfully installed Dec 7.
 
-![Windows Update status showing pending restart and the 25H2 install error](assets/windows-update-status-dec9.png)
-
-![Windows Update History showing the failed 25H2 attempt and installed quality updates](assets/windows-update-history-dec9.png)
-
+*Operational screenshot withheld from the public page; dated findings remain below.*
+*Operational screenshot withheld from the public page; dated findings remain below.*
 A later Update History screenshot shows **Windows 11, version 25H2 failed on both Dec 8 and Dec 9**, with error `0xc190020e` on each attempt. It also shows **KB5137282 successfully installed on Dec 9**, resolving the earlier pending-restart status. In the accompanying Windows 11 Setup screen, the 25H2 upgrade says it needs **4.31 GB freed on C:** before continuing. Microsoft maps `0xc190020e` to `MOSETUP_E_INSTALLDISKSPACE_BLOCK`: the system lacks the disk space required to install the upgrade ([Microsoft error-code reference](https://learn.microsoft.com/en-us/troubleshoot/windows-client/setup-upgrade-and-drivers/windows-10-upgrade-resolution-procedures)).
 
 This is strong evidence that the Dec 8 restart was associated with the 25H2 feature-update attempt, which then failed for insufficient C: space. The timing and failure match, and Windows Update initiated the restart. However, event 1074 does not identify the specific package, and Update History provides only the calendar date, so the exact relationship is not proven. The earlier pending .NET restart was later completed; it should not be presented as the likely cause of the 25H2 failure.
 
-![Update History showing Windows 11 25H2 failed on Dec 8 and Dec 9, and KB5137282 installed Dec 9](assets/windows-update-history-dec9-followup.png)
-
+*Operational screenshot withheld from the public page; dated findings remain below.*
 ![Windows 11 Setup asking for 4.31 GB to be freed on C: before the feature update](assets/windows-25h2-space-requirement.png)
 
 ### Dec 9: C: space reclaimed; 25H2 setup preflight
@@ -277,25 +242,13 @@ Setup then displayed **“Requirements Complete! Press Next”**. After Next was
 
 The measured preview and cleanup commands were:
 
-```powershell
-$cutoff = (Get-Date).AddDays(-2)
-Get-ChildItem "$env:LOCALAPPDATA\Temp" -Force -File -Recurse -ErrorAction SilentlyContinue |
-  Where-Object LastWriteTime -lt $cutoff |
-  Measure-Object Length -Sum
-
-Get-ChildItem "$env:LOCALAPPDATA\Temp" -Force -File -Recurse -ErrorAction SilentlyContinue |
-  Where-Object LastWriteTime -lt $cutoff |
-  Remove-Item -Force -ErrorAction SilentlyContinue
-
-Get-PSDrive C
-```
+Operator command or raw diagnostic output omitted from the public copy.
 
 ## December 10: Windows 11 25H2 installed
 
 Yahya reports that he restarted the workstation after freeing space. Windows Update now says **“You're up to date”**; Update History lists **Windows 11, version 25H2 — Successfully installed on 12/10/2026**. The screenshot also shows the previously pending **KB5137282** successfully installed on Dec 9. This confirms the feature-update installation completed. The screenshots do not establish the precise restart time or Windows build number.
 
-![Windows Update reports that the PC is up to date on Dec 10](assets/windows-update-up-to-date-dec10.png)
-
+*Operational screenshot withheld from the public page; dated findings remain below.*
 ![Update History confirms Windows 11 version 25H2 installed on Dec 10](assets/windows-25h2-installed-dec10.png)
 
 At the time the update installation was first confirmed, post-update CIDT services and scene status had not yet been checked. The later follow-up below verified a live checkpoint.
@@ -304,7 +257,7 @@ At the time the update installation was first confirmed, post-update CIDT servic
 
 After the update, PowerShell showed `postgresql-x64-18` running. The latest metrics and alert rows returned by PostgreSQL were `2026-12-10 19:50:02.008099` UTC and `2026-12-10 19:50:01.879068` UTC (about 2:50 p.m. EST). `Get-ComputerInfo` labeled the system “Windows 10 Education” with version `2009`, but the subsequent About Windows dialog confirmed **Windows 11 Education, version 25H2, OS build 26200.10248**. The GUI confirmation resolves the conflicting product/version label; build 26200.10248 is the observed build.
 
-At about **3:42 p.m. local time**, the Omniverse Script Editor showed the bridge listening on `100.69.92.1:8811`. A one-time daemon run returned:
+At about **3:42 p.m. local time**, the Omniverse Script Editor showed the bridge listening on `[address withheld]`. A one-time daemon run returned:
 
 ```text
 [15:42:40] 106 nodes (0 stale/unknown) -> changed 123, cleared 0, unchanged 89
@@ -312,6 +265,8 @@ At about **3:42 p.m. local time**, the Omniverse Script Editor showed the bridge
 
 The scene's CIDT status panel showed **RECENT DATA**, **0 nodes stale/unknown**, **0 unmatched**, and a last update 14 seconds earlier. Together these checks verify that, at this checkpoint, PostgreSQL was running, the bridge accepted the daemon update, and the scene reader displayed fresh mapped state. This is a post-update recovery checkpoint, not proof of uninterrupted operation or a long-term trend.
 
-![Omniverse bridge listening and the CIDT panel showing recent data after the Windows update](assets/post-update-scene-live-dec10.png)
+*Operational screenshot withheld from the public page; dated findings remain below.*
+*Operational screenshot withheld from the public page; dated findings remain below.*
+## December 17: local reference agent verification
 
-![One-time daemon refresh after the Windows update](assets/post-update-daemon-run-dec10.png)
+The independent CIDT-Agent v0.2 harness passed local workstation verification with the approved six-tool gateway. See the [frozen reference results](cidt-agent.md#v0-2-workstation-verification). The December 9 system-drive cleanup and December 10 feature-update success remain dated findings; no new workstation storage figure is inferred from this agent verification. Local model and scene concurrency under load remains unverified.

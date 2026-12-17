@@ -11,11 +11,11 @@ In 2025, Emily Ma and colleagues described how to bring monitoring data, logs an
 
 Yahya Masri and colleagues studied how accurately small models interpret production logs. [Research](publications.md) covers the benchmarking paper, all three abstracts and Victor Cao’s ASSIP poster.
 
-Dr. Chaowei Yang supervises CIDT under project DT-RICH-26-2. The broader infrastructure spans roughly 600 nodes. The December 2026 inventory audit covered 176 targets.
+Dr. Chaowei Yang supervises CIDT under project DT-RICH-26-2. The infrastructure extends beyond the monitored subset. The earlier audit covered 176 primary addresses; the expanded database adds 80 secondary addresses without implying a one-to-one physical machine map.
 
 ## Research priorities
 1. **Awareness.** Establish identity, freshness, state and uncertainty at each step from a machine to the scene.
 2. **Prediction.** Evaluate whether historical behavior provides useful advance warning. Existing prototypes need baselines.
 3. **Simulation.** Test hypothetical changes against observed outcomes. Historical replay alone cannot validate a hypothetical intervention.
 
-We are considering a paper on how accurately CIDT reflects the data center. No paper on this question has been written yet. The [proposed evaluation](study.md) focuses on awareness. Prediction and simulation are possible directions for later work.
+[CIDT-Bench](cidt-bench.md) is the immediate benchmark program, using CIDT as its infrastructure and [CIDT-Agent](cidt-agent.md) as its reference harness. The [physical-event-to-visible-scene study](study.md) remains a separate proposed awareness experiment. Prediction and simulation remain broader directions, not capabilities delivered by CIDT-Bench.

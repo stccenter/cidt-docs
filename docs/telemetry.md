@@ -1,5 +1,6 @@
 # Telemetry and identity
-Each configured target has an endpoint. The collector extracts its IP address to join measurements to an inventory record. The current scheme assumes a stable relationship between the address and the machine.
+
+The expanded database covers 176 primary and 80 additional secondary addresses, with both source and time preserved. An IP joins observations to inventory but does not independently establish a physical asset. Confirmed overlaps use primary precedence; unresolved identities remain provisional.
 
 ## What a scrape means
 | Observation | Interpretation |
@@ -37,3 +38,7 @@ The December 12 review found 134 CPU readings below zero, the lowest about −0.
 
 ## Identity risks
 An address can move. Multiple exporters can also share an IP. A historical study needs a dated inventory that binds each observation to an asset and its physical location. A unique IP in a snapshot only checks the database join.
+
+## Distinguish field freshness and identity
+
+Use a measurement’s own event time when it exists, alongside evaluation and availability times. A fresh batch can contain a stale field, an unavailable field, or an actual failed scrape. CPU rate age can refer to its evaluation window rather than a raw sample. Do not substitute working secondary data for a failed primary scrape on a confirmed overlap. The [secondary writer](telemetry-preservation.md) records its scope independently; comparable secondary alert coverage has not been established. The original scene still maps 106 nodes and is not the inventory of all monitored addresses.
