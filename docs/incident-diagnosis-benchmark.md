@@ -20,3 +20,9 @@ The agent reads cutoff-limited synthetic evidence through read-only tools. A sep
 Two previously investigated historical gaps were rechecked against the local archive. Upstream scrape observations were present while the archived batch had no rows. The adjacent archive windows contained rows. The records do not establish application health or exactly when a database row became visible. These are development controls, not additional held-out test cases.
 
 The next test needs repeatable paired coverage, independent incident types, and examples where the right answer is unknown. These pilots do not show that an assistant is ready for unattended operations, or that the 3D display improves diagnosis. See the [benchmark resources](research-resources.md) and [telemetry preservation update](telemetry-preservation.md).
+
+## CIDT-Bench v0.1 offline development set
+
+The first frozen two-source development set includes the approved primary and secondary monitored address scope. It preserves collection-source provenance, gives primary evidence precedence for confirmed shared addresses, and does not assume an address uniquely identifies a physical machine. The common fleet capture is supplemented by separately labeled historical pilot evidence. Secondary alert coverage is unavailable in this release; that is not evidence of zero alerts.
+
+The set has 20 investigations: 14 use historical evidence and six use explicitly synthetic edge cases. A deterministic reader successfully exercised all 20 through the six read-only replay tools and an independent reference grader. That checks the data, tools, and grading pipeline; it is not a model accuracy result or a sealed benchmark. Direct SQL and PromQL access are not part of this version.

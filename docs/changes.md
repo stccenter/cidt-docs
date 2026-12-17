@@ -7,6 +7,8 @@ Operational findings from the CIDT infrastructure. These dated observations are 
 
 **CIDT-Agent reference harness.** After offline testing, the project team verified v0.2 on the workstation across six exploratory investigations. The reference implementation is frozen; answer correctness was not independently graded. See the [workstation verification notes](cidt-agent.md#v0-2-workstation-verification).
 
+**CIDT-Bench v0.1.** Validated 20 development cases on frozen two-source replay with a deterministic reader. No model accuracy result is reported. See the [offline development set](incident-diagnosis-benchmark.md#cidt-bench-v0-1-offline-development-set).
+
 **Secondary telemetry canary.** The one-endpoint pilot is live. A one-time expanded write and a separate read-only view preserved 176 primary entries and represented 80 approved secondary IP candidates, without duplicate IPs. The expanded writer initially failed a database access check. After that was resolved, the independent five-minute job was enabled. Its first automatic history batch committed at 08:13 UTC on December 17 with 80 distinct secondary observations. The pilot was not duplicated in current state, and all 176 primary entries and existing jobs were unchanged. The 24-hour observation and the post-activation backup check are pending. See [secondary history and continuous collection](telemetry-preservation.md#secondary-history-and-continuous-collection).
 
 ## December 15, 2026
