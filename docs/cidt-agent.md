@@ -3,7 +3,7 @@
 CIDT-Agent v0.2 is the current frozen reference harness for infrastructure investigations. It is a local research implementation, not a production automation service. It is distinct from [CIDT-Bench](cidt-bench.md), which evaluates agents against frozen evidence.
 
 ## Architecture
-The independent harness orchestrates a local Ollama model and a restricted telemetry gateway. The model does not connect to PostgreSQL directly. The operator's completed December 17 permissions audit reported a dedicated read-only role, read-only transactions and no discovered writable objects or privileged role transitions in scope. The original geographic scene control and collectors are not part of this gateway.
+The independent harness orchestrates a local Ollama model and a restricted telemetry gateway. The model does not connect to PostgreSQL directly. The operator's completed December 17 permissions audit reported a dedicated read-only role, read-only transactions and no discovered writable objects or privileged role transitions in scope. The original 3D scene control and collectors are not part of this gateway.
 
 ## Scope and verification
 The six allowed tools are `get_fleet_health`, `get_active_alerts`, `resolve_node`, `get_node_live_telemetry`, `get_metric_trend` and `get_fleet_metric_trend`. They read the original primary-only telemetry, not the new production-wide view. The frozen offline benchmark reuses their interfaces against a separate two-source dataset.

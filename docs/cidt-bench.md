@@ -8,7 +8,7 @@ CIDT-Bench is the current benchmark research priority. **CIDT** is the computing
 3. **Reliability:** Can agents produce grounded conclusions under stale, missing, conflicting or incomplete evidence?
 
 ## v0.1 development release
-The evaluated development release is pinned to `de17952bde4d870ed4b563f33f6cb8461bb29f80`. A frozen dataset and hash-pinned manifest preserve source, timestamps, units and evidence availability. The replay covers **176 primary and 80 additional secondary addresses**. Captured evidence for confirmed overlaps is retained from both sources; primary has precedence in the combined view. The total is not a count of verified physical machines.
+The deterministically validated development release is pinned to `de17952bde4d870ed4b563f33f6cb8461bb29f80`. A frozen dataset and hash-pinned manifest preserve source, timestamps, units and evidence availability. The replay covers **176 primary and 80 additional secondary addresses**. Captured evidence for confirmed overlaps is retained from both sources; primary has precedence in the combined view. The total is not a count of verified physical machines.
 
 The six offline tools execute valid new queries on the frozen evidence. A separate SQLite reference computes expected values. Evidence receipts are checked against the tool results the agent actually received. Cases apply fixed cutoffs to the event and its availability; gold values are not model inputs.
 
