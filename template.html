@@ -1,4 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Docs Â· CIDT</title>
+<link rel="canonical" href="https://www.cidt.space/">
 <link rel="icon" type="image/svg+xml" href="/*ICON_SVG*/">
 /*PRELOADS*/
 <script>
@@ -123,7 +124,7 @@ $('button').onclick=()=>nav.classList.toggle('open')
 document.addEventListener('click',e=>{if(e.target!==q)closeSearch();if(e.target.closest('nav a'))nav.classList.remove('open')})
 q.oninput=()=>{let s=q.value.trim().toLowerCase();results.hidden=!s;results.replaceChildren();if(!s)return
 if(!installed){
- results.textContent='Searching…'
+ results.textContent='Searchingï¿½'
  loadArticles().then(()=>{if(!results.hidden)q.oninput()}).catch(()=>{results.textContent='Could not load search. Try again.'})
  return
 }
