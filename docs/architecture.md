@@ -2,6 +2,8 @@
 
 The primary monitoring server (.22) opens both database connections. It writes observations to the Windows workstation and reads them back each night for a backup. The secondary Prometheus server (.33) supplies a separate collection path.
 
+![CIDT data flow from the data center through Prometheus, collection, PostgreSQL and the application](assets/cidt-pipeline.svg)
+
 ## What runs where
 
 | Location | Work |
