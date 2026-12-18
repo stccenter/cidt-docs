@@ -2,7 +2,7 @@
 
 At 03:17 Eastern each day the primary server pulls a full logical copy of `cidt_db` from the [workstation](workstation.md). If the workstation loses its data, the copy stays on the monitoring server.
 
-As of December 17, we still need to check that the first dump after [secondary collection](telemetry-preservation.md) began includes the new history.
+The backup catalog includes the [secondary collection](telemetry-preservation.md) history. We have yet to restore this dump or independently count its rows in PostgreSQL.
 
 ## Checking a dump
 

@@ -28,7 +28,15 @@ Current values and history commit together. We tested repeat writes and rollback
 
 The first controlled batch used scrape samples at most 10.7 seconds old. Database work took about 87 ms, including 8 ms to count the combined view. Peak process memory was about 60 MiB. One batch gives us no sustained throughput estimate.
 
-The scheduler skipped a slot that already had records. At 08:13 UTC on December 17 it committed 80 observations for the next slot. The independent watchdog passed. The 24-hour observation and first [backup check](backup.md) after activation were still open.
+The scheduler skipped a slot that already had records. At 08:13 UTC on December 17 it committed 80 observations for the next slot. The independent watchdog passed. The 24-hour check below later passed.
+
+## 24-hour check
+
+The .33 writer logged 288 of 288 five-minute batches, each with 80 observations, for 23,040 total. There were no missing or duplicate slots. All 176 primary entries remained present. The watchdog passed throughout, including the latest batch at 1:58 p.m. ET.
+
+Forty-four of the 80 endpoints failed every scrape. Their power state remains unknown. One batch had complete resource metrics for 33 endpoints instead of the usual 35.
+
+The backup catalog includes the expansion history. We have yet to independently count the PostgreSQL rows or [test a restore](backup.md). No production changes were made during the check.
 
 ## Connection
 

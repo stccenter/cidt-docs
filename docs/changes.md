@@ -2,6 +2,10 @@
 
 We recorded these checks in December 2026. The linked pages give the measurements and test conditions.
 
+## Secondary collection follow-up
+
+- The [.33 log check](telemetry-preservation.md) found 288 of 288 batches and 23,040 observations. The watchdog passed. The backup catalog includes the history; restore and independent row counts remain open.
+
 ## December 17, 2026
 
 - The first scheduled [secondary batch](telemetry-preservation.md) committed 80 observations at 08:13 UTC.
