@@ -62,5 +62,9 @@ const fonts = [['inter','Inter','100 900'],['manrope','Manrope','200 800'],['sou
  return `@font-face{font-family:"${family}";font-style:normal;font-weight:${weight};font-display:swap;src:url(${url}) format('woff2')}`
 }).join('\n')
 const brand=name=>publish(name,fs.readFileSync('docs/assets/'+name))
-fs.writeFileSync('dist/index.html',read('template.html').replace('/*PRELOADS*/',preloads.join('\n')).replace('/*OVERVIEW_IMAGE*/',overviewImage||'').replace('/*ICON_SVG*/',brand('cidt-icon.svg')).replace('/*LOGO_SVG*/',brand('cidt-logo.svg')).replace('/*LOGO_PNG*/',brand('cidt-logo.png')).replace('/*LOCAL_FONTS*/',fonts).replace('/*REDIRECTS*/',()=>JSON.stringify(redirects)).replace('/*PAGES*/',()=>JSON.stringify(pages).replace(/</g,'\\u003c')))
+// Keep the overview and navigation available before the other articles download.
+const initial=pages.map(p=>p.id==='overview'?p:{id:p.id,title:p.title,group:p.group})
+const articles=pages.filter(p=>p.id!=='overview')
+const bundle=publish('articles.js',Buffer.from('installArticles('+JSON.stringify(articles)+')'))
+fs.writeFileSync('dist/index.html',read('template.html').replace('/*ARTICLES*/',bundle).replace('/*PRELOADS*/',preloads.join('\n')).replace('/*OVERVIEW_IMAGE*/',overviewImage||'').replace('/*ICON_SVG*/',brand('cidt-icon.svg')).replace('/*LOGO_SVG*/',brand('cidt-logo.svg')).replace('/*LOGO_PNG*/',brand('cidt-logo.png')).replace('/*LOCAL_FONTS*/',fonts).replace('/*REDIRECTS*/',()=>JSON.stringify(redirects)).replace('/*PAGES*/',()=>JSON.stringify(initial).replace(/</g,'\\u003c')))
 console.log('Validated and built',pages.length,'pages')

@@ -47,6 +47,26 @@ document.addEventListener('click',openPoster)
 document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')openPoster(e)})
 const redirects=new Map(Object.entries(/*REDIRECTS*/))
 const pages=/*PAGES*/, $=x=>document.querySelector(x),nav=$('nav'),main=$('main'),q=$('input'),results=$('#results')
+// A classic script works both on the site and in a local file preview.
+let loading,installed=false
+function installArticles(articles){
+ const byId=new Map(articles.map(p=>[p.id,p]))
+ for(const page of pages)if(byId.has(page.id))Object.assign(page,byId.get(page.id))
+ installed=true
+}
+function loadArticles(){
+ if(!loading)loading=new Promise((resolve,reject)=>{
+  const script=document.createElement('script')
+  script.src='/*ARTICLES*/'
+  script.onload=()=>installed?resolve():reject()
+  script.onerror=reject
+  document.head.append(script)
+ }).catch(()=>{
+  loading=null
+  throw new Error('Could not load documentation')
+ })
+ return loading
+}
 function closeSearch(){results.hidden=true;q.value='';q.blur()}
 function show(){
  let [id,anchor]=location.hash.slice(1).split('/')
@@ -75,6 +95,16 @@ function show(){
    ;[id,anchor]=destination.split('/')
  }
  let i=Math.max(0,pages.findIndex(p=>p.id===id)),p=pages[i]
+ if(!p.html){
+  const requested=location.hash
+  loadArticles().then(()=>{if(location.hash===requested)show()}).catch(()=>{
+   if(location.hash===requested){
+    main.innerHTML='<p>Could not load this page. <a href="">Retry</a></p>'
+    main.querySelector('a').onclick=e=>{e.preventDefault();show()}
+   }
+  })
+  return
+ }
  nav.innerHTML=pages.map((a,j)=>(pages[j-1]?.group!==a.group?'<b>'+a.group+'</b>':'')+'<a href="#'+a.id+'" '+(i===j?'class="active" aria-current="page"':'')+'>'+a.title+'</a>').join('')
  const foot=(x,t)=>x?'<a href="#'+x.id+'"><small>'+t+'</small>'+x.title+'</a>':'<span></span>'
  main.classList.toggle('home',p.id==='overview');main.innerHTML='<div class="eyebrow">'+p.group+'</div>'+p.html+'<footer>'+foot(pages[i-1],'Previous')+foot(pages[i+1],'Next')+'</footer>'
@@ -85,9 +115,18 @@ function show(){
  nav.classList.remove('open');closeSearch();window.scrollTo(0,0);if(anchor)document.getElementById(anchor)?.scrollIntoView()
 }
 window.onhashchange=show;show()
+function warmArticles(){loadArticles().catch(()=>{})}
+q.addEventListener('focus',warmArticles)
+nav.addEventListener('pointerenter',warmArticles)
+window.addEventListener('load',()=>setTimeout(warmArticles,250),{once:true})
 $('button').onclick=()=>nav.classList.toggle('open')
 document.addEventListener('click',e=>{if(e.target!==q)closeSearch();if(e.target.closest('nav a'))nav.classList.remove('open')})
 q.oninput=()=>{let s=q.value.trim().toLowerCase();results.hidden=!s;results.replaceChildren();if(!s)return
+if(!installed){
+ results.textContent='Searching…'
+ loadArticles().then(()=>{if(!results.hidden)q.oninput()}).catch(()=>{results.textContent='Could not load search. Try again.'})
+ return
+}
 for(let p of pages){let i=p.text.toLowerCase().indexOf(s);if(i<0&&!p.title.toLowerCase().includes(s))continue
 let a=document.createElement('a');a.href='#'+p.id;a.textContent=p.title;let d=document.createElement('small');d.textContent=p.text.slice(Math.max(0,i-30),i+95);a.append(d);results.append(a)}
 if(!results.childElementCount)results.textContent='No matching pages'}
