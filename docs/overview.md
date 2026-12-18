@@ -2,7 +2,7 @@
 
 When a server stops responding, which rack should we check? CIDT connects measurements from George Mason University’s NSF Spatiotemporal Innovation Center to a 3D model of its data center.
 
-![Seven racks rendered from the CIDT USD scene in a dark studio](assets/cad-scene-studio.png)
+![Seven racks rendered from the CIDT USD scene in a dark studio](assets/cad-scene-studio.webp)
 
 *The seven racks in the USD model. This rendering uses simplified geometry and a neutral material. The [live scene](scene.md) uses lights to show reachability and alerts.*
 
