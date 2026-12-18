@@ -1,3 +1,5 @@
+import {createHash} from 'node:crypto'
+import {imageSize} from 'image-size'
 import fs from 'node:fs'
 import MarkdownIt from 'markdown-it'
 const read=p=>fs.readFileSync(p,'utf8').replace(/^\uFEFF/,'')
@@ -6,10 +8,27 @@ const pages=JSON.parse(read('navigation.json'))
 const redirects=JSON.parse(read('redirects.json'))
 const ids=new Set(pages.map(p=>p.id))
 if(ids.size!==pages.length)throw Error('Duplicate ID')
+// Publish only assets referenced by the public documentation.
+fs.mkdirSync('dist/assets',{recursive:true})
+function publish(name,bytes){
+ const hash=createHash('sha256').update(bytes).digest('hex').slice(0,20)
+ const url='assets/'+hash+'-'+name
+ fs.writeFileSync('dist/'+url,bytes)
+ return url
+}
+let overviewImage
+function poster(file,page){
+ const bytes=fs.readFileSync('docs/'+file)
+ const {width,height}=imageSize(bytes)
+ const url=publish(file.slice('assets/'.length),bytes)
+ if(page==='overview')overviewImage=url
+ const priority=page==='overview'?'fetchpriority="high"':'loading="lazy"'
+ return `class="poster" tabindex="0" role="button" aria-label="Enlarge image" width="${width}" height="${height}" ${priority} src="${url}"`
+}
 for(const p of pages){
  const raw=read('docs/'+p.id+'.md')
  if(!raw.startsWith('# '))throw Error(p.id)
- p.html=md.render(raw).replace(/src="(assets\/[^"]+\.(png|jpg|jpeg))"/g,(_,file,ext)=> 'class="poster" tabindex="0" role="button" aria-label="Enlarge image" src="data:image/'+(ext==='jpg'?'jpeg':ext)+';base64,'+fs.readFileSync('docs/'+file).toString('base64')+'"').replace(/href="([^"#]+)\.md(?:#([^"]+))?"/g,(_,id,anchor)=>{
+ p.html=md.render(raw).replace(/src="(assets\/[^"]+\.(png|jpg|jpeg))"/g,(_,file)=>poster(file,p.id)).replace(/href="([^"#]+)\.md(?:#([^"]+))?"/g,(_,id,anchor)=>{
  if(!ids.has(id))throw Error(id)
  return 'href="#'+id+(anchor?'/'+anchor:'')+'"'
  }).replace(/<table>[\s\S]*?<\/table>/g,t=>'<div class="scroll">'+t+'</div>')
@@ -35,11 +54,13 @@ for(const p of pages){
   if(!routes.has(route))throw Error(p.id+' links to missing section '+route)
  }
 }
+const preloads=[]
 const fonts = [['inter','Inter','100 900'],['manrope','Manrope','200 800'],['source-code-pro','Source Code Pro','200 900']].map(([id,family,weight])=>{
  const file = fs.readFileSync('node_modules/@fontsource-variable/'+id+'/files/'+id+'-latin-wght-normal.woff2')
- return `@font-face{font-family:"${family}";font-style:normal;font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${file.toString('base64')}) format('woff2')}`
+ const url=publish(id+'.woff2',file)
+ preloads.push(`<link rel="preload" href="${url}" as="font" type="font/woff2" crossorigin>`)
+ return `@font-face{font-family:"${family}";font-style:normal;font-weight:${weight};font-display:swap;src:url(${url}) format('woff2')}`
 }).join('\n')
-const assetData=name=>'data:image/'+(name.endsWith('.svg')?'svg+xml':'png')+';base64,'+fs.readFileSync('docs/assets/'+name).toString('base64')
-fs.mkdirSync('dist',{recursive:true})
-fs.writeFileSync('dist/index.html',read('template.html').replace('/*ICON_SVG*/',assetData('cidt-icon.svg')).replace('/*ICON_PNG*/',assetData('cidt-icon.png')).replace('/*LOGO_SVG*/',assetData('cidt-logo.svg')).replace('/*LOGO_PNG*/',assetData('cidt-logo.png')).replace('/*LOCAL_FONTS*/',fonts).replace('/*REDIRECTS*/',()=>JSON.stringify(redirects)).replace('/*PAGES*/',()=>JSON.stringify(pages).replace(/</g,'\\u003c')))
+const brand=name=>publish(name,fs.readFileSync('docs/assets/'+name))
+fs.writeFileSync('dist/index.html',read('template.html').replace('/*PRELOADS*/',preloads.join('\n')).replace('/*OVERVIEW_IMAGE*/',overviewImage||'').replace('/*ICON_SVG*/',brand('cidt-icon.svg')).replace('/*LOGO_SVG*/',brand('cidt-logo.svg')).replace('/*LOGO_PNG*/',brand('cidt-logo.png')).replace('/*LOCAL_FONTS*/',fonts).replace('/*REDIRECTS*/',()=>JSON.stringify(redirects)).replace('/*PAGES*/',()=>JSON.stringify(pages).replace(/</g,'\\u003c')))
 console.log('Validated and built',pages.length,'pages')
