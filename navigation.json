@@ -1,13 +1,13 @@
 [
   {
-    "group": "Get started",
+    "group": "Start here",
     "id": "overview",
     "title": "Overview"
   },
   {
-    "group": "Get started",
+    "group": "Start here",
     "id": "history",
-    "title": "Origins and scope"
+    "title": "Project history"
   },
   {
     "group": "System",
@@ -17,7 +17,7 @@
   {
     "group": "System",
     "id": "telemetry",
-    "title": "Telemetry and identity"
+    "title": "Telemetry"
   },
   {
     "group": "System",
@@ -26,43 +26,38 @@
   },
   {
     "group": "System",
-    "id": "cidt-agent",
-    "title": "CIDT-Agent"
-  },
-  {
-    "group": "System",
-    "id": "workstation",
-    "title": "Workstation verification"
+    "id": "telemetry-preservation",
+    "title": "Secondary collection"
   },
   {
     "group": "System",
     "id": "database",
-    "title": "Database and clocks"
+    "title": "Database"
   },
   {
     "group": "System",
     "id": "scene",
-    "title": "Omniverse and asset mapping"
+    "title": "Omniverse"
   },
   {
     "group": "Operations",
-    "id": "handoff",
-    "title": "Startup and STC handoff"
+    "id": "workstation",
+    "title": "Workstation"
   },
   {
     "group": "Operations",
     "id": "alerts",
-    "title": "Alerts and blind spots"
+    "title": "Alerts"
   },
   {
     "group": "Operations",
     "id": "backup",
-    "title": "Backups and recovery"
+    "title": "Backups"
   },
   {
     "group": "Operations",
-    "id": "telemetry-preservation",
-    "title": "Secondary telemetry preservation"
+    "id": "handoff",
+    "title": "Handoff"
   },
   {
     "group": "Research",
@@ -71,33 +66,58 @@
   },
   {
     "group": "Research",
-    "id": "publications",
-    "title": "Research"
+    "id": "cidt-agent",
+    "title": "CIDT-Agent"
   },
   {
     "group": "Research",
     "id": "study",
-    "title": "Proposed awareness study"
+    "title": "Scene latency"
   },
   {
     "group": "Research",
     "id": "research",
-    "title": "MCP, logs and forecasting"
+    "title": "MCP and forecasting"
+  },
+  {
+    "group": "Research",
+    "id": "publications",
+    "title": "Publications"
   },
   {
     "group": "Research",
     "id": "research-resources",
-    "title": "Benchmark resources"
-  },
-  {
-    "group": "Research",
-    "id": "incident-diagnosis-benchmark",
-    "title": "December 15 incident experiments"
+    "title": "References"
   },
   {
     "group": "Field notes",
     "id": "gap",
-    "title": "18 days without a row"
+    "title": "The 18-day gap"
+  },
+  {
+    "group": "Field notes",
+    "id": "memory",
+    "title": "Memory investigation"
+  },
+  {
+    "group": "Field notes",
+    "id": "windows",
+    "title": "Windows updates"
+  },
+  {
+    "group": "Field notes",
+    "id": "scene-tests",
+    "title": "Scene tests"
+  },
+  {
+    "group": "Field notes",
+    "id": "model-tests",
+    "title": "Model tests"
+  },
+  {
+    "group": "Field notes",
+    "id": "incident-diagnosis-benchmark",
+    "title": "Incident diagnosis"
   },
   {
     "group": "Field notes",

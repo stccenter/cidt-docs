@@ -1,4 +1,4 @@
-# Benchmark resources
+# References
 
 Saved Dec 9, 2026, for later review while planning CIDT's agent-evaluation work.
 

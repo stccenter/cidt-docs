@@ -1,30 +1,23 @@
 # Computing Infrastructure Digital Twin
 
-CIDT is the **Computing Infrastructure Digital Twin** at George Mason University’s NSF Spatiotemporal Innovation Center. It provides the telemetry, historical archive and mapped 3D environment for several research directions. **[CIDT-Agent](cidt-agent.md)** is the local reference harness; **[CIDT-Bench](cidt-bench.md)** is the current research priority: *Can AI Agents Be System Administrators?*
+When a server stops responding, which rack should we check? CIDT connects measurements from George Mason University’s NSF Spatiotemporal Innovation Center to a 3D model of its data center.
 
 ![Seven racks rendered from the CIDT USD scene in a dark studio](assets/cad-scene-studio.png)
 
-*The actual seven-rack USD assembly, rendered with a neutral studio material and simplified fine detail. This illustration shows the model structure; live status appears in the [workstation scene checks](scene.md).*
+*The seven racks in the USD model. This rendering uses simplified geometry and a neutral material. The [live scene](scene.md) uses lights to show reachability and alerts.*
 
-## From a machine to its twin
+## How a reading reaches the rack
 
 **Machines** → Prometheus → collection jobs → PostgreSQL → Omniverse
 
-The expanded production database covers **176 primary and 80 additional secondary addresses**. That is **256 distinct monitored addresses**, not 256 verified machines. Independent Prometheus collection paths preserve source and timing. The original operational readers and the existing **106 mapped scene nodes** were not expanded by this deployment. [Architecture](architecture.md) explains which paths read which data.
+Prometheus asks each endpoint for measurements. Every five minutes, the collectors save observations in PostgreSQL. The display looks up each machine’s rack position and updates its lights. The [batch timestamp](database.md) tells us when the collector recorded the reading. The light can change later.
 
-## Where to start
+## What we can see
 
-- [CIDT-Bench](cidt-bench.md): frozen replay, independent grading and the next research questions.
-- [CIDT-Agent](cidt-agent.md): the frozen local reference harness and earlier conversational prototype.
-- [Broader research](publications.md): awareness, prediction and simulation, including the separate [scene-latency study](study.md).
-- [Collection-gap record](gap.md): why available upstream samples do not prove the archive received them.
+The expanded database view covers **256 distinct addresses**. The [scene](scene.md) has **106 mapped nodes** from the original inventory. An address can change hands, so we check the mapping before identifying a physical machine.
 
-## What we know
-These are dated observations from December 5–12, 2026. This documentation does not poll the live system.
+These pages describe checks through December 17, 2026. For a suspected outage, [follow a batch](pipeline.md) from the scrape to the database. In September, the collector ran for [18 days without saving a row](gap.md).
 
-| Layer | Evidence | Open question |
-| --- | --- | --- |
-| Collection | [113 of 176 addresses responded](telemetry.md#when-did-reachability-change) at least once through December 12 | Which silent machines should be online? |
-| Storage | Five consecutive batches held 176 distinct IPs each | Are all individual fields fresh? |
-| Recovery | Manual restore verified and first scheduled archive created | Can the application reconnect after restore? |
-| Visualization | [106 mapped nodes; one node checked against database and materials; watchdog expiry and recovery observed](scene.md) | Isolated expired-input and MCP reset tests passed December 8. Physical identity and transition latency remain open. |
+## Research
+
+[CIDT-Agent](cidt-agent.md) lets a local model investigate the primary feed. [CIDT-Bench](cidt-bench.md) asks how well agents diagnose problems when evidence is incomplete. A separate [timing study](study.md) asks how long a change takes to appear on screen.

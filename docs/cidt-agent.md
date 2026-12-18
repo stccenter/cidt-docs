@@ -1,12 +1,22 @@
-# CIDT-Agent: independent reference harness
+# CIDT-Agent
 
-CIDT-Agent v0.2 is the current frozen reference harness for infrastructure investigations. It is a local research implementation, not a production automation service. It is distinct from [CIDT-Bench](cidt-bench.md), which evaluates agents against frozen evidence.
+CIDT-Agent lets a local model check the fleet, look up a machine and follow a metric over time. We froze version 0.2 as a reference for [CIDT-Bench](cidt-bench.md). The agent can read the primary feed. It cannot operate the collectors or change the scene.
 
-## Architecture
-The independent harness orchestrates a local Ollama model and a restricted telemetry gateway. The model does not connect to PostgreSQL directly. The operator's completed December 17 permissions audit reported a dedicated read-only role, read-only transactions and no discovered writable objects or privileged role transitions in scope. The original 3D scene control and collectors are not part of this gateway.
+## Database access
 
-## Scope and verification
-The six allowed tools are `get_fleet_health`, `get_active_alerts`, `resolve_node`, `get_node_live_telemetry`, `get_metric_trend` and `get_fleet_metric_trend`. They read the original primary-only telemetry, not the new production-wide view. The frozen offline benchmark reuses their interfaces against a separate two-source dataset.
+Ollama runs the model. The agent sends each request through a gateway that exposes six tools. Only the gateway needs database access.
+
+| Question | Tools |
+| --- | --- |
+| What needs attention? | `get_fleet_health`, `get_active_alerts` |
+| Which machine is it? | `resolve_node`, `get_node_live_telemetry` |
+| When did it change? | `get_metric_trend`, `get_fleet_metric_trend` |
+
+On December 17 the operator checked the dedicated role and its read-only transactions. The audit found no writable objects or paths to a privileged role within that scope.
+
+## Tool counts
+
+The catalog changed between experiments.
 
 | Tool lineage | Count |
 | --- | ---: |
@@ -15,14 +25,18 @@ The six allowed tools are `get_fleet_health`, `get_active_alerts`, `resolve_node
 | Later MCP server | 23 |
 | Restricted reference harness | 6 |
 
-## What the test did not establish
-Successful tool calls do not prove correct diagnosis, complete permission isolation outside the audited role, or simultaneous model and scene capacity under load. A failed scrape does not establish a machine outage.
+## Versions
 
-## Independent reference harness
-Frozen **v0.1**: `ee887c657747e0f9471ab18d09796877eeeced66`. Frozen **v0.2**: `de99e53d133f6fbc1b4d23ade91da8832f9a9655`. v0.1 used a 1,024-token generation cap and a preflight byte estimate. v0.2 defaults to 2,048 generation tokens at the same 8,192 context, uses provider-informed estimates, preserves evidence through reversible compression, and allows one bounded tool-free recovery attempt when it fits. It preserves partial answers and records estimates, receipts and termination in private structured traces. The estimate is not exact tokenization.
+| Revision | Generation limit | Context estimate |
+| --- | ---: | --- |
+| v0.1 `ee887c657747e0f9471ab18d09796877eeeced66` | 1,024 tokens | Byte count before the call |
+| v0.2 `de99e53d133f6fbc1b4d23ade91da8832f9a9655` | 2,048 tokens by default | Provider estimate |
 
-### v0.2 workstation verification
-The project team verified an effective **8,192-token** context and **100% GPU offloading** locally. In six exploratory investigations per revision:
+Both use an 8,192-token context. When space runs short, v0.2 compresses evidence reversibly and allows one bounded attempt to finish without tools if it fits. It saves partial answers and records estimates, receipts and the reason for stopping in private traces. Token counts remain estimates.
+
+### Workstation results
+
+On December 17 we confirmed the full context and 100% GPU offloading on the workstation. We ran six exploratory investigations per revision.
 
 | Measure | v0.1 | v0.2 |
 | --- | ---: | ---: |
@@ -32,7 +46,8 @@ The project team verified an effective **8,192-token** context and **100% GPU of
 | Recorded tool time | 3.327 s | 2.359 s |
 | Sum of recorded model and tool events | 79.717 s | 75.172 s |
 
-The sums exclude uninstrumented runtime; two v0.1 runs stopped early. They are not wall-clock performance or a controlled speed comparison. v0.2 produced contradictory alert values in one answer and inferred independent node-state tracking without evidence in another. Reasoning accuracy was not independently graded. These investigations are not results from CIDT-Bench.
+The sums exclude uninstrumented runtime; two v0.1 runs stopped early. They are not wall-clock performance or a controlled speed comparison. v0.2 produced contradictory alert values in one answer and inferred independent node-state tracking without evidence in another. Reasoning accuracy was not independently graded. We have yet to test the model and scene together under sustained load.
 
-## Earlier Open WebUI prototype
-On December 17 the local conversational prototype called a fleet-health tool using Ollama and the restricted gateway. Open WebUI orchestrated the conversation, model and tool calls. Its configured 16K context was a preset, not a verified effective baseline context. Keep the prototype results separate from the independent reference-harness runs.
+## Open WebUI
+
+On December 17 the Qwen3.5-4B prototype called a fleet-health tool using Ollama and the restricted gateway. Open WebUI orchestrated the conversation, model and tool calls. Its configured 16K context was a preset, not a verified effective baseline context.

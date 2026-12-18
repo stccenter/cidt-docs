@@ -1,29 +1,37 @@
-# Secondary telemetry preservation and integration
+# Secondary collection
 
-The primary and secondary Prometheus collectors remain independent. They overlap, but do not monitor identical inventories. The database integration keeps the source and timestamps with each observation and gives the primary precedence for shared addresses. It does not merge or backfill historical data.
+The two Prometheus inventories overlap. We kept the original history intact and added a separate writer for approved secondary endpoints. We did not backfill older observations.
 
-## Archive preservation
+## Archive checks
 
 The copied historical archives and their redundant copies were checked against their source manifests. All 25 isolated archive restore checks passed, and all 12 database dump/checksum pairs were verified. A block's nominal metadata range can extend beyond its last observed sample. Passing archive checks does not establish uninterrupted collection or point-in-time recovery.
 
-## Live pilot and expanded canary
+## Pilot and first write
 
-One allowlisted secondary endpoint has been writing current scrape, CPU and memory observations every five minutes alongside the existing collector. That pilot writes to separate database storage. Its first automatic run was verified. The existing readers, history, alerts and scene continue to use their original paths.
+We started with one approved endpoint and verified its first scheduled write. Every five minutes the pilot saved scrape status, CPU and memory separately from the primary feed.
 
-A December 17 one-time production canary verified an additive read-only view with **176 unchanged primary entries and 80 approved secondary IP candidates**, including the pilot. No IP appeared twice. The pilot was linked to a verified machine identifier; the other candidates remain provisional endpoint identities. Excluded aliases and unresolved conflicts were not merged or onboarded. The canary is a count of endpoints, not 80 verified distinct machines.
+On December 17 we tested the expanded view with a single production write. It returned 176 original and 80 additional addresses, including the pilot, with no duplicates. We verified the pilot’s machine identifier. The other 79 identities remain provisional. We excluded aliases and unresolved conflicts.
 
 The new records preserved source, sample time, evaluation time and the target API's separate last-scrape timestamp. Thirty-five of the 79 new rows had working scrapes and fresh CPU and memory. The other 44 had failed scrapes; this does not establish whether the machines were down. The oldest accepted scrape sample at write was 11.5 seconds old. The current view masks aged-out observations instead of labeling them as failures.
 
 A five-run count-query check had medians of 0.082 ms on the existing view and 0.629 ms on the expanded view. This is not a workload or throughput benchmark. A production transaction savepoint verified that the additive objects could be removed without changing the original view. Repeated ingestion, missing-source masking and recovery passed in an isolated database. No production outage was induced.
 
-## Secondary history and continuous collection
+## Scheduled writes
 
-On December 17, the first controlled production history batch recorded 80 distinct approved secondary endpoint observations, including the existing pilot. All 176 primary entries remained intact. The combined current view contained just one pilot entry; the history writer did not add a second pilot current-state record. One asset identity is verified; 79 are provisional endpoint identities.
+The expanded writer initially failed a database access check. After resolving it, we recorded 80 distinct secondary observations in one controlled history batch. All 176 primary entries remained intact and the pilot appeared once in the current view. We then enabled the five-minute schedule.
 
-The independent five-minute schedule was installed after this check. Each committed poll stores an append-only secondary record per approved endpoint for that time slot. It preserves evaluation and sample timestamps, source provenance, and scrape outcomes. A failed scrape is not proof of a host outage. Missing or unavailable inputs become explicit unknown observations, not zero readings. Duplicate time-slot and endpoint pairs are prevented, and history and current-state changes commit together. Repeat writes and atomic rollback were tested in isolation.
+Each poll appends one record per approved endpoint and time slot. A unique endpoint and slot pair prevents duplicate writes. The writer saves the source, evaluation time, sample time and scrape outcome. Missing inputs produce an unknown state.
 
-The first batch accepted scrape samples no older than 10.7 seconds. The writer measured about 87 ms of database work, including an 8 ms combined-view count, and used about 60 MiB of peak process memory. These are single-batch observations, not a throughput benchmark or a 24-hour result. The first automatic new-slot batch committed at 08:13 UTC on December 17 with 80 distinct observations. The preceding scheduled attempt skipped an already committed slot without duplicating records. The independent watchdog passed and the 24-hour observation started. The 24-hour observation and first post-activation backup coverage verification remain pending. Transport encryption for the writer connection remains deferred; this is not evidence of encrypted transport.
+Current values and history commit together. We tested repeat writes and rollback in isolation.
 
-The writer uses a scoped database account with SCRAM-SHA-256 authentication. Transport TLS is a separate, deferred improvement. No legacy consumers were moved, no historical tables were merged, and no older secondary observations were backfilled.
+## First results
+
+The first controlled batch used scrape samples at most 10.7 seconds old. Database work took about 87 ms, including 8 ms to count the combined view. Peak process memory was about 60 MiB. One batch gives us no sustained throughput estimate.
+
+The scheduler skipped a slot that already had records. At 08:13 UTC on December 17 it committed 80 observations for the next slot. The independent watchdog passed. The 24-hour observation and first [backup check](backup.md) after activation were still open.
+
+## Connection
+
+The writer authenticates with SCRAM-SHA-256 using a scoped account. Transport encryption requires a separate TLS change, which we deferred.
 
 See [Collection jobs](pipeline.md), [Backups and recovery](backup.md), and the [incident diagnosis benchmark](incident-diagnosis-benchmark.md).

@@ -31,6 +31,7 @@ modal.onclick=()=>modal.close()
 function openPoster(e){if(e.target.matches('.poster')){modal.querySelector('img').src=e.target.src;modal.querySelector('img').alt=e.target.alt;modal.showModal();modal.scrollTo(0,0)}}
 document.addEventListener('click',openPoster)
 document.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')openPoster(e)})
+const redirects=new Map(Object.entries(/*REDIRECTS*/))
 const pages=/*PAGES*/, $=x=>document.querySelector(x),nav=$('nav'),main=$('main'),q=$('input'),results=$('#results')
 function closeSearch(){results.hidden=true;q.value='';q.blur()}
 function show(){
@@ -54,6 +55,11 @@ function show(){
    }
  }
  if(id==='poster'){id='publications';anchor='victor-cao-connecting-a-question-to-a-rack'}
+ const destination=redirects.get(id+'/'+anchor)
+ if(destination){
+   history.replaceState(null,'','#'+destination)
+   ;[id,anchor]=destination.split('/')
+ }
  let i=Math.max(0,pages.findIndex(p=>p.id===id)),p=pages[i]
  nav.innerHTML=pages.map((a,j)=>(pages[j-1]?.group!==a.group?'<b>'+a.group+'</b>':'')+'<a href="#'+a.id+'" '+(i===j?'class="active" aria-current="page"':'')+'>'+a.title+'</a>').join('')
  const foot=(x,t)=>x?'<a href="#'+x.id+'"><small>'+t+'</small>'+x.title+'</a>':'<span></span>'

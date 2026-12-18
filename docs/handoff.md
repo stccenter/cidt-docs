@@ -1,27 +1,23 @@
-# Startup and STC handoff
+# Handoff
 
-Private operator documentation holds startup commands, credentials handling, recovery access, host and room details, database connection settings and audit logs. This public page records responsibilities and verification gates.
+After a restart, check the database before opening the display. A working viewer can show old data.
 
-## Start the workstation display
-The Kit application, scene, bridge and status daemon are distinct dependencies. Verify the expected scene, keep only one daemon active, and confirm the display against fresh database observations after a restart. Closing a viewer or remote window is not a collector outage.
+## Restore the display
 
-## Start or test MCP
-Verify the tool catalog appropriate to the revision and test reads separately from reversible scene operations. The production runtime, local reference harness and frozen replay adapter have different permissions and scope.
+1. Check the [database volume](workstation.md) and compare the latest metrics and alert batches with the collector timestamps.
+2. Open the approved Kit build and scene. Check the bridge and run one status daemon.
+3. Match a recent reading to the expected scene object and its light materials. Test stale input separately from a reversible highlight and reset. The [scene tests](scene-tests.md) record what passed.
 
-## Dependencies and configuration
-The collector hosts, database, workstation graphics stack, scene assets, daemon, bridge and local model each need an owner and a recovery procedure. Cloning a repository alone does not recreate the deployed environment.
+## Check the tools
 
-## What STC controls, and what still needs verification
-Keep an access-controlled handoff with named maintainers, escalation paths and proof of tested access. Record backup restoration, alert delivery, full identity mapping, transport encryption and scene timing separately. See [workstation history](workstation.md), [scene verification](scene.md), and [backups](backup.md).
+Compare the MCP tool list with the deployed revision. Test read access separately from scene changes. The [local agent](cidt-agent.md) and [offline replay](cidt-bench.md) have narrower permissions than the scene runtime.
 
-## Run the two scene tests and file audit
-Test stale-data detection and reversible visual changes without treating an isolated pass as proof of end-to-end timing. Compare both data provenance and expected scene bindings.
+## Assign responsibility
 
-## December 8 bundle review
-The dated scene and bundle findings remain in [Omniverse and asset mapping](scene.md). Raw operator output, paths and administrative instructions should remain in private documentation.
+STC needs a maintainer, escalation path and tested recovery procedure for each collector, the database, graphics stack, scene assets, daemon, bridge and local model. Keep access records, credentials, startup commands, host and room details, service paths, database settings, rollback steps and audit logs in the private runbook.
 
-## December 8 build and texture check
-Scene startup, asset dependency completeness and material appearance are separate checks. Record a known-good scene revision and reference render before testing portability.
+## Open checks
 
-## Proposed portable-scene plan
-An independently reviewed scene bundle with declared dependencies is still a proposed reproducibility improvement, not a replacement deployment.
+- Verify [backup coverage and restored access](backup.md), alert delivery and [writer encryption](telemetry-preservation.md).
+- Confirm physical identities and measure [time to the first correct frame](study.md).
+- Record a known-good scene revision and reference render. Check startup, dependencies and texture appearance separately. An independently reviewed portable bundle with declared dependencies is still a proposal. See the [December 8 review](changes.md#december-8-2026).
