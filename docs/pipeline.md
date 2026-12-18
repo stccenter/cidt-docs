@@ -1,6 +1,6 @@
 # Collection jobs
 
-Three jobs run every five minutes. On the primary server, metrics and alerts commit separately. The [secondary writer](telemetry-preservation.md) has its own schedule, watchdog and history. None depends on Omniverse.
+Three jobs run every five minutes. On .22 (primary Prometheus), metrics and alerts commit separately. The [secondary writer](telemetry-preservation.md) reads .33 (secondary Prometheus) and has its own schedule, watchdog and history. None depends on Omniverse.
 
 Check each job’s last successful batch and row count. Use the private runbook to locate logs and services. Rerunning a production job can change the evidence you need to inspect.
 

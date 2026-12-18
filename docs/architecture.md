@@ -1,14 +1,14 @@
 # Architecture
 
-The primary monitoring server opens both database connections. It writes observations to the Windows workstation and reads them back each night for a backup. A second collector writes its own history on a separate schedule.
+The primary monitoring server (.22) opens both database connections. It writes observations to the Windows workstation and reads them back each night for a backup. The secondary Prometheus server (.33) supplies a separate collection path.
 
 ## What runs where
 
 | Location | Work |
 | --- | --- |
 | Monitored machines | Export operating system measurements |
-| Primary server | Run Prometheus, Alertmanager, Node Exporter, the metrics and alert jobs, and nightly backups |
-| Secondary collector | Poll approved endpoints every five minutes and track each poll independently |
+| .22 · Primary Prometheus | Run Prometheus, Alertmanager, Node Exporter, the metrics and alert jobs, and nightly backups |
+| .33 · Secondary Prometheus | Poll approved endpoints every five minutes and track each poll independently |
 | [Windows workstation](workstation.md) | Run PostgreSQL, Omniverse and the local model |
 
 ## Who reads which data?

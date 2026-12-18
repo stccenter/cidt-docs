@@ -1,6 +1,6 @@
 # Secondary collection
 
-The two Prometheus inventories overlap. We kept the original history intact and added a separate writer for approved secondary endpoints. We did not backfill older observations.
+The Prometheus inventories on .22 (primary) and .33 (secondary) overlap. We kept the original history intact and added a separate writer for approved secondary endpoints. We did not backfill older observations.
 
 ## Archive checks
 

@@ -1,5 +1,7 @@
 # Telemetry
 
+CIDT reads two Prometheus sources, .22 (primary) and .33 (secondary). For confirmed overlaps, the primary reading takes precedence.
+
 A successful scrape tells us that Prometheus reached an endpoint. A failed scrape tells us where to start looking. The machine may still be running.
 
 ## What a scrape means
