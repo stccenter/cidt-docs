@@ -1,5 +1,12 @@
 # Change log
 
+## Grafana integration and research review
+
+- Added the [unified infrastructure overview](grafana.md), with a five-minute refresh and a dated inventory snapshot.
+- Documented [Grafana database connectivity](database.md) and the continued operation of both collection pipelines.
+- Recorded the dashboard audit and cleanup. Data-source retirement and further hardening remain open on the [roadmap](roadmap.md).
+- Reviewed [O11y-1 Flash and o11y-bench](grafana-research.md), including training, grading and implications for CIDT research.
+
 We recorded these checks in December 2026. The linked pages give the measurements and test conditions.
 
 ## December 19, 2026

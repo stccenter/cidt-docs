@@ -64,3 +64,7 @@ Compare predefined tools only, restricted direct queries only, and hybrid access
 - [Victor Cao’s ASSIP work](publications.md#2026-assip-poster): a separate published operator benchmark.
 - [December 15 synthetic experiments](incident-diagnosis-benchmark.md): earlier incident diagnosis and cutoff studies, not v0.1 cases.
 - [CIDT-Agent v0.2 verification](cidt-agent.md#workstation-results): exploratory workstation execution results, not independently graded reasoning.
+
+## Grafana comparison
+
+[Grafana’s observability research](grafana-research.md) provides a useful comparison for evidence grounding, reproducibility and grading. Its synthetic running stack covers metrics, logs, traces and dashboard changes. CIDT’s historical evidence raises additional questions about source precedence, availability and asset identity. Neither approach establishes superior agent performance without a matched evaluation.

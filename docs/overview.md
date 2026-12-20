@@ -21,3 +21,7 @@ These pages describe checks through December 17, 2026. For a suspected outage, [
 ## Research
 
 [CIDT-Agent](cidt-agent.md) lets a local model investigate the primary feed. [CIDT-Bench](cidt-bench.md) asks how well agents diagnose problems when evidence is incomplete. A separate [timing study](study.md) asks how long a change takes to appear on screen.
+
+## Infrastructure monitoring
+
+[Grafana](grafana.md) reads the unified PostgreSQL reporting view. The scene and research interfaces retain their own scopes.

@@ -48,3 +48,7 @@ An address can move. Multiple exporters can also share an IP. A historical study
 ## Field age
 
 Use a measurement’s own event time when it exists, alongside evaluation and availability times. A fresh batch can contain a stale field, an unavailable field, or an actual failed scrape. CPU rate age can refer to its evaluation window rather than a raw sample. Do not substitute working secondary data for a failed primary scrape on a confirmed overlap. The [secondary writer](telemetry-preservation.md) records its scope independently; comparable secondary alert coverage has not been established.
+
+## Unified reporting
+
+The [Grafana overview](grafana.md) combines the two sources with primary precedence. Registered addresses can be unconfirmed or have failed scrapes. Neither state establishes a physical outage.

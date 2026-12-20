@@ -68,3 +68,7 @@ LIMIT 1;
 ```
 
 The first observed scheduled batch after deployment was **December 7, 23:45:01.394159 EST** (`2026-12-08 04:45:01.394159` UTC). The query returned `record_count = 46` and `stored_rows = 46`. This verifies the deployed writer on a nonempty poll; zero-alert behavior was tested in isolation.
+
+## Reporting
+
+The five-minute jobs feed the unified [Grafana reporting view](grafana.md). Direct Prometheus sources remain available for higher-resolution diagnostics.

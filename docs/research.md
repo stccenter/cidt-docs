@@ -51,3 +51,7 @@ The generated summary reported 176 nodes, 113 up, 63 down, 106 scene-mapped, 3 c
 This verified one read-only model → MCP → PostgreSQL → model round trip. The bridge and scene were not involved. That smoke check did not run an archived task; we used T03 for the first archived task.
 
 See the [model tests](model-tests.md) for task results and transcript checks.
+
+## Grafana research
+
+The [O11y-1 Flash comparison](grafana-research.md) examines training, MCP integration, evaluation and implications for CIDT.

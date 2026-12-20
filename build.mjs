@@ -28,7 +28,7 @@ function poster(file,page){
 for(const p of pages){
  const raw=read('docs/'+p.id+'.md')
  if(!raw.startsWith('# '))throw Error(p.id)
- p.html=md.render(raw).replace(/src="(assets\/[^"]+\.(png|svg|webp|jpg|jpeg))"/g,(_,file)=>poster(file,p.id)).replace(/href="([^"#]+)\.md(?:#([^"]+))?"/g,(_,id,anchor)=>{
+ p.html=md.render(raw).replace(/src="(assets\/[^"]+\.(png|svg|webp|jpg|jpeg))"/g,(_,file)=>poster(file,p.id)).replace(/href="([\w-]+)\.md(?:#([^"]+))?"/g,(_,id,anchor)=>{
  if(!ids.has(id))throw Error(id)
  return 'href="#'+id+(anchor?'/'+anchor:'')+'"'
  }).replace(/<table>[\s\S]*?<\/table>/g,t=>'<div class="scroll">'+t+'</div>')

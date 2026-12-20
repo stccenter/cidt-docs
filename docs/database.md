@@ -49,3 +49,9 @@ The December 7 migration adds `alert_collection_batches(captured_at, record_coun
 | Expanded read-only view | Combines 176 primary and 80 additional secondary addresses without replacing primary records or merging historical tables. |
 
 Keep scrape sample time, query evaluation, stored poll slot and record availability separate. CPU rates describe an input window rather than an instantaneous raw sample. The expanded read view masks aged values; absence and a failed scrape are distinct. The [offline benchmark](cidt-bench.md) applies separate frozen cutoffs instead of reading the live view.
+
+## Grafana connectivity
+
+PostgreSQL 18.4 supports TLS with a minimum of TLS 1.2. The Grafana session was independently verified as TLS 1.3 with AES-256-GCM-SHA384. Grafana verifies the server certificate and uses SCRAM-SHA-256 with a restricted reporting account, source-address restrictions and a three-connection limit.
+
+TLS was enabled by configuration reload without restarting PostgreSQL. Both collection pipelines continued updating afterward. Other connections may still use different transport settings. Operational configuration and key storage details belong in restricted records.

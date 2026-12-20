@@ -1,6 +1,6 @@
 # Architecture
 
-The primary monitoring server (.22) opens both database connections. It writes observations to the Windows workstation and reads them back each night for a backup. The secondary Prometheus server (.33) supplies a separate collection path.
+The primary monitoring server opens both database connections. It writes observations to the Windows workstation and reads them back each night for a backup. The secondary Prometheus server supplies a separate collection path.
 
 ![CIDT data flow from the data center through Prometheus, collection, PostgreSQL and the application](assets/cidt-pipeline.svg)
 
@@ -9,8 +9,8 @@ The primary monitoring server (.22) opens both database connections. It writes o
 | Location | Work |
 | --- | --- |
 | Monitored machines | Export operating system measurements |
-| .22 · Primary Prometheus | Run Prometheus, Alertmanager, Node Exporter, the metrics and alert jobs, and nightly backups |
-| .33 · Secondary Prometheus | Poll approved endpoints every five minutes and track each poll independently |
+| Primary Prometheus | Run Prometheus, Alertmanager, Node Exporter, the metrics and alert jobs, and nightly backups |
+| Secondary Prometheus | Poll approved endpoints every five minutes and track each poll independently |
 | [Windows workstation](workstation.md) | Run PostgreSQL, Omniverse and the local model |
 
 ## Who reads which data?
@@ -24,6 +24,12 @@ The primary monitoring server (.22) opens both database connections. It writes o
 | [CIDT-Bench](cidt-bench.md) | The same six interfaces on a frozen copy of evidence from both sources |
 
 For a confirmed overlap the primary reading takes precedence, even when its scrape fails. The [secondary writer](telemetry-preservation.md) keeps the source and time of each observation.
+
+## Grafana reporting
+
+Grafana queries `grafana_reporting.infrastructure_current` in PostgreSQL. The view presents 256 distinct registered addresses after deduplication and primary precedence. Both Prometheus sources remain available for higher-resolution diagnostics. Grafana complements the scene and agent interfaces.
+
+See [infrastructure monitoring](grafana.md) for the dashboard and [database](database.md) for connection security.
 
 ## How we checked
 
