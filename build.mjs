@@ -8,8 +8,6 @@ const pages=JSON.parse(read('navigation.json'))
 const redirects=JSON.parse(read('redirects.json'))
 const ids=new Set(pages.map(p=>p.id))
 if(ids.size!==pages.length)throw Error('Duplicate ID')
-// Recreate generated output so removed assets cannot survive a local build.
-fs.rmSync('dist',{recursive:true,force:true})
 // Publish only assets referenced by the public documentation.
 fs.mkdirSync('dist/assets',{recursive:true})
 function publish(name,bytes){
@@ -30,7 +28,7 @@ function poster(file,page){
 for(const p of pages){
  const raw=read('docs/'+p.id+'.md')
  if(!raw.startsWith('# '))throw Error(p.id)
- p.html=md.render(raw).replace(/src="(assets\/[^"]+\.(png|svg|webp|jpg|jpeg))"/g,(_,file)=>poster(file,p.id)).replace(/href="([\w-]+)\.md(?:#([^"]+))?"/g,(_,id,anchor)=>{
+ p.html=md.render(raw).replace(/src="(assets\/[^"]+\.(png|svg|webp|jpg|jpeg))"/g,(_,file)=>poster(file,p.id)).replace(/href="([^"#]+)\.md(?:#([^"]+))?"/g,(_,id,anchor)=>{
  if(!ids.has(id))throw Error(id)
  return 'href="#'+id+(anchor?'/'+anchor:'')+'"'
  }).replace(/<table>[\s\S]*?<\/table>/g,t=>'<div class="scroll">'+t+'</div>')
