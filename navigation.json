@@ -40,6 +40,11 @@
     "title": "Omniverse"
   },
   {
+    "group": "System",
+    "id": "grafana",
+    "title": "Infrastructure monitoring"
+  },
+  {
     "group": "Operations",
     "id": "workstation",
     "title": "Workstation"
@@ -58,6 +63,11 @@
     "group": "Operations",
     "id": "handoff",
     "title": "Handoff"
+  },
+  {
+    "group": "Operations",
+    "id": "roadmap",
+    "title": "Roadmap"
   },
   {
     "group": "Research",
@@ -88,6 +98,11 @@
     "group": "Research",
     "id": "research-resources",
     "title": "References"
+  },
+  {
+    "group": "Research",
+    "id": "grafana-research",
+    "title": "Grafana research"
   },
   {
     "group": "Field notes",
