@@ -2,6 +2,11 @@
 
 We recorded these checks in December 2026. The linked pages give the measurements and test conditions.
 
+## December 19, 2026
+
+- Closed the [CIDT-Bench development evaluation](cidt-bench.md#development-results). The v0.3 replay reproduced 1,410 field grades across 330 attempts. Strict success was 0/330; the separate fenced-response diagnostic yielded 12/330.
+- Screened 12 historical windows for the next development set. Seven groups met the temporal separation criteria. No new model evaluation was run.
+
 ## Secondary collection follow-up
 
 - The [.33 log check](telemetry-preservation.md) found 288 of 288 batches and 23,040 observations. The watchdog passed. The backup catalog includes the history; restore and independent row counts remain open.
