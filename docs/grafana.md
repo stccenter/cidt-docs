@@ -1,6 +1,6 @@
 # Infrastructure monitoring
 
-Grafana provides an operational view of CIDTâ€™s unified PostgreSQL inventory. The digital twin continues to map the original scene nodes. Agent research uses separately scoped evidence interfaces.
+Grafana provides an operational view of CIDT’s unified PostgreSQL inventory. The digital twin continues to map the original scene nodes. Agent research uses separately scoped evidence interfaces.
 
 ## Infrastructure overview
 
@@ -24,7 +24,7 @@ These are point-in-time dashboard observations. Scrape failures do not prove out
 
 The team reviewed dashboards, snapshots, data sources and service health. A Grafana database backup was created and its integrity checked before cleanup. Obsolete experimental dashboards were removed, eight legacy dashboards archived and 14 snapshots removed.
 
-The overview was set as the administratorâ€™s personal homepage. Other usersâ€™ homepages were not changed.
+The overview was set as the administrator’s personal homepage. Other users’ homepages were not changed.
 
 ## Follow-up
 

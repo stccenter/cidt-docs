@@ -1,6 +1,6 @@
 # Grafana observability research
 
-Grafana Labs released O11y-1 Flash, a specialized open-weight model, alongside an established observability benchmark. The work overlaps with CIDTâ€™s interest in grounded infrastructure investigations. The following comparison draws on Grafanaâ€™s model cards and public repositories.
+Grafana Labs released O11y-1 Flash, a specialized open-weight model, alongside an established observability benchmark. The work overlaps with CIDT’s interest in grounded infrastructure investigations. The following comparison draws on Grafana’s model cards and public repositories.
 
 ## Model and training
 
@@ -20,7 +20,7 @@ Grafana reports 52 of 64 tasks passed in all three attempts for Flash at high ef
 
 ## Architecture and access
 
-The [Grafana MCP server](https://github.com/grafana/mcp-grafana) exposes data queries, dashboard inspection and, when authorized, changes to dashboards and other resources. The agent runtime supplies the model and tool orchestration. The server does not itself enforce the modelâ€™s reasoning quality.
+The [Grafana MCP server](https://github.com/grafana/mcp-grafana) exposes data queries, dashboard inspection and, when authorized, changes to dashboards and other resources. The agent runtime supplies the model and tool orchestration. The server does not itself enforce the model’s reasoning quality.
 
 Grafana documents read-only mode and scoped service accounts. Limit permissions at the data source as well as the tool layer. Query access can reveal sensitive data or consume resources. Keep write capabilities separately authorized.
 
@@ -38,7 +38,7 @@ Grafana already addresses grounding, replay and reproducibility. CIDT cannot cla
 
 ## Manuscript positioning
 
-Frame the contribution around the specific research question and validated evidence boundaries. Compare against Grafanaâ€™s task and grading design explicitly. Avoid claiming superior accuracy, unique grounding or real-world causality without matched evaluation. Separate system implementation, software validation and agent performance.
+Frame the contribution around the specific research question and validated evidence boundaries. Compare against Grafana’s task and grading design explicitly. Avoid claiming superior accuracy, unique grounding or real-world causality without matched evaluation. Separate system implementation, software validation and agent performance.
 
 ## Integration options
 
